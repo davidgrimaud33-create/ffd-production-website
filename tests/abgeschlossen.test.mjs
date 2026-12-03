@@ -12,7 +12,7 @@ const OLD = execSync('git show main:public/index.html', { cwd: new URL('..', imp
 const YT = OLD.match(/https:\/\/youtu\.be\/[\w-]+/)[0];
 
 async function withPage(fn, opts) {
-  const { page, browser } = await openPage(srv.url + '/', opts);
+  const { page, browser } = await openPage(srv.url + '/produktionen.html', opts);
   try { await fn(page); } finally { await browser.close(); }
 }
 

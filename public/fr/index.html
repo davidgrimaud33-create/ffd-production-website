@@ -20,19 +20,24 @@
 <link rel="alternate" hreflang="en" href="/en/">
 <meta property="og:site_name" content="FFD Production">
 <meta property="og:title" content="FFD Production – Société de production indépendante à Berlin">
-<meta property="og:description" content="Société de production de films indépendante à Berlin, fondée en 2022 par Farouk El-Khalili.">
+<meta property="og:description" content="FFD Production est une société de production de films indépendante basée à Berlin, fondée en 2022 par Farouk El-Khalili, qui se consacre aux sujets de société et à une narration personnelle.">
 <meta property="og:image" content="/img/logo-quer.jpg">
 <script>document.documentElement.classList.add('js')</script>
 <link rel="stylesheet" href="/css/fonts.css">
 <link rel="stylesheet" href="/css/style.css">
 </head>
 <body>
-<nav class="lang" aria-label="Langue"><a href="/" hreflang="de" lang="de" aria-label="Deutsch">DE</a><a href="/fr/" hreflang="fr" lang="fr" aria-current="true">FR</a><a href="/en/" hreflang="en" lang="en" aria-label="English">EN</a></nav>
-<nav class="dots" aria-label="Sections"><a href="#news" aria-label="Actualités"><span class="dot-label">Actualités</span></a><a href="#projekte" aria-label="Projets"><span class="dot-label">Projets</span></a><a href="#abgeschlossen" aria-label="Projets terminés"><span class="dot-label">Terminés</span></a><a href="#vita-ffd" aria-label="Filmographie"><span class="dot-label">Filmographie</span></a><a href="#geschichte" aria-label="Histoire"><span class="dot-label">Histoire</span></a><a href="#gruender" aria-label="Fondateur"><span class="dot-label">Fondateur</span></a><a href="#vita" aria-label="Parcours"><span class="dot-label">Parcours</span></a><a href="#kontakt" aria-label="Contact"><span class="dot-label">Contact</span></a></nav>
+<header class="site-head">
+  <div class="wrap">
+    <a class="logo" href="/fr/" aria-label="FFD Production, accueil" aria-current="page">FFD Production</a>
+    <nav class="site-nav" aria-label="Pages"><a href="/fr/productions.html" data-page="prod">Productions</a><a href="/fr/dem-schweigen-so-nah.html" data-page="dssn">Dem Schweigen so nah</a><a href="/fr/a-propos.html" data-page="team">À propos</a><a href="#kontakt">Contact</a></nav>
+    <nav class="lang" aria-label="Langue"><a href="/" hreflang="de" lang="de" aria-label="Deutsch">DE</a><a href="/fr/" hreflang="fr" lang="fr" aria-current="true">FR</a><a href="/en/" hreflang="en" lang="en" aria-label="English">EN</a></nav>
+  </div>
+</header>
 <button class="menu-btn" type="button" aria-expanded="false" aria-controls="menu" aria-label="Ouvrir le menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
 <dialog id="menu" class="menu" aria-label="Menu">
   <button class="menu-close" type="button" aria-label="Fermer le menu"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
-  <nav aria-label="Sections"><a href="#news">Actualités</a><a href="#projekte">Projets</a><a href="#abgeschlossen">Projets terminés</a><a href="#vita-ffd">Filmographie</a><a href="#geschichte">Histoire</a><a href="#gruender">Fondateur</a><a href="#vita">Parcours</a><a href="#kontakt">Contact</a></nav>
+  <nav aria-label="Pages"><a href="/fr/" aria-current="page">Accueil</a><a href="/fr/productions.html" data-page="prod">Productions</a><a href="/fr/dem-schweigen-so-nah.html" data-page="dssn">Dem Schweigen so nah</a><a href="/fr/a-propos.html" data-page="team">À propos</a><a href="#kontakt">Contact</a></nav>
 </dialog>
 
 <main>
@@ -40,243 +45,20 @@
   <section id="intro" class="sec sec-intro" data-label="Intro">
     <div class="wrap sec-body intro-body">
       <h1 class="sr-only">FFD Production</h1>
-      <a class="intro-logo" href="#news"><img src="/img/logo-ffd.jpg" alt="FFD Production" width="1400" height="1208" fetchpriority="high"></a>
+      <a class="intro-logo" href="#geschichte"><img src="/img/logo-ffd.jpg" alt="FFD Production" width="1400" height="1208" fetchpriority="high"></a>
       <div class="intro-teaser">
         <p class="label muted">Projet en cours</p>
-        <p class="intro-film"><a href="#projekte">Dem <span class="rot">Schweigen</span> so nah</a></p>
-        <a class="btn" href="#unterstuetzen" data-open="bank">Soutenir le projet</a>
+        <p class="intro-film"><a href="/fr/dem-schweigen-so-nah.html">Dem <span class="rot">Schweigen</span> so nah</a></p>
+        <a class="btn" href="/fr/dem-schweigen-so-nah.html#unterstuetzen">Soutenir le projet</a>
       </div>
       <p class="label muted intro-hint">Cliquez ou faites défiler</p>
-    </div>
-    <a class="next" href="#news"><span>Actualités</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15M5 12l7 7 7-7"/></svg></a>
-  </section>
-
-  <section id="news" class="sec" data-label="Actualités">
-    <div class="wrap sec-body">
-      <header class="sec-head"><h2 class="label">01 · Actualités</h2><p class="title" aria-hidden="true">Actualités</p></header>
-      <div class="feed" data-news data-limit="3"></div>
-      <noscript><p class="muted">Les actualités sont chargées avec JavaScript.</p></noscript>
-    </div>
-    <a class="next" href="#projekte"><span>Projets en cours</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15M5 12l7 7 7-7"/></svg></a>
-  </section>
-
-  <section id="projekte" class="sec" data-label="Projets">
-    <div class="wrap sec-body">
-      <header class="sec-head"><h2 class="label">02 · Projets en cours</h2></header>
-      <article class="project" data-project="schweigen">
-        <figure class="project-media frame">
-          <img src="/img/plakat-dem-schweigen-so-nah.jpg" alt="Affiche de Dem Schweigen so nah : une rose blanche tachée de sang sur un sol en pierre, derrière, la lumière passe par une porte entrouverte" width="820" height="1230">
-        </figure>
-        <div class="project-body">
-          <header class="project-head">
-            <h3 class="title project-title" lang="de">Dem <span class="rot">Schweigen</span> so nah</h3>
-            <p class="project-byline">Court métrage · titre provisoire, litt. « Si près du silence » · de Farouk El-Khalili &amp; Simone Geißler</p>
-            <p class="project-status label"><span id="cf-status">En préproduction</span></p>
-          </header>
-          <p class="lede project-lede">Appelée au domicile d’un ami de longue date de sa famille, une policière croit déceler sur l’épouse de celui-ci des traces de maltraitance. Peut-elle se fier à son instinct, ou s’emballe-t-elle parce que la situation ravive le traumatisme familial auquel elle a elle-même dû échapper autrefois ?</p>
-          <details class="project-syn">
-            <summary class="label">Lire le synopsis</summary>
-            <div class="prose">
-              <p>Steffi est policière. Elle a appris à regarder de près. Lorsqu’elle est appelée en urgence chez un ami, elle reconnaît des signes qui lui sont plus familiers qu’elle ne le voudrait. Mais la femme défend son mari, et le frère de Steffi doit la vie à cet homme. Un film sur la violence qui se cache derrière des façades parfaites, et sur le silence qui la protège.</p>
-            </div>
-          </details>
-          <div class="project-meta">
-            <div class="project-theme">
-              <span class="label">Thème</span>
-              <p class="project-quote">En 2024, la police allemande a enregistré 265 942 victimes de violences domestiques, dont plus de 73 % de femmes. Cela représente en moyenne un acte toutes les deux minutes. Et pourtant, la plupart restent dans l’ombre.</p>
-              <p class="project-source">Source : Bundeskriminalamt (Office fédéral de police criminelle allemand), Lagebild Häusliche Gewalt 2024 (publié le 21/11/2025)</p>
-              <p class="muted"><span lang="de">Dem Schweigen so nah</span> montre à quel point la violence reste cachée au monde extérieur, même aux plus proches. Mais Steffi, poussée par son propre traumatisme familial, ose désormais regarder. Et pourtant, en tant que policière, elle reste impuissante face aux événements. Le film raconte la complexité des violences domestiques, la difficulté d’aider vraiment, même pour celles et ceux qui y sont formés, et la manière dont le traumatisme continue de guider les victimes des décennies plus tard.</p>
-            </div>
-            <dl class="project-team">
-              <div><dt class="label">Production</dt><dd>Farouk El-Khalili <small class="muted">· FFD Production</small></dd></div>
-              <div><dt class="label">Réalisation</dt><dd>Farouk El-Khalili, Simone Geißler <small class="muted">· Haus der Stille</small></dd></div>
-              <div><dt class="label">Scénario</dt><dd>Stine Volkmann</dd></div>
-              <div><dt class="label">Format</dt><dd>Court métrage</dd></div>
-            </dl>
-          </div>
-          <div class="project-help">
-            <span class="label">Besoin d’aide ?</span>
-            <p><b>3919</b> en France : Violences Femmes Info, 24 h/24, gratuit et anonyme.<br><b>116 016</b> en Allemagne : Hilfetelefon « Gewalt gegen Frauen », 24 h/24, gratuit et anonyme.</p>
-          </div>
-        </div>
-      </article>
-      <div class="support" id="unterstuetzen">
-        <div class="support-main">
-          <span class="label">Financement</span>
-          <h3 class="title support-title">Rendez ce film possible</h3>
-          <div class="prose">
-            <p>Les violences domestiques se déroulent à l’abri des regards, souvent juste à côté de chez nous. « <span lang="de">Dem Schweigen so nah</span> » les met en lumière. Pour que ce film voie le jour, nous collectons <b class="gold" id="cf-goal-text">8 500 euros</b>.</p>
-            <p>Chaque contribution va directement au film : à l’équipe devant et derrière la caméra, au matériel et au lieu de tournage, au montage et au son, ainsi qu’à une version accessible. Dès 15 euros, vous nous rapprochez du premier jour de tournage.</p>
-            <p>Faites partie de ce film et aidez-nous à briser le silence.</p>
-          </div>
-          <div class="project-fund">
-            <p class="fund-goal"><span class="muted">Objectif de financement</span> <b id="cf-goal">8 500 €</b></p>
-            <div class="cf-bar" role="img" aria-label="État du financement" hidden><i></i></div>
-            <p class="muted" id="cf-text" hidden></p>
-            <button class="btn" type="button" data-open="bank">Soutenir le projet</button>
-            <noscript><div class="nojs-bank">
-              <span class="label">Soutenir par virement</span>
-              <dl>
-                <div><dt class="label">Titulaire du compte</dt><dd>FFD Production Film</dd></div>
-                <div><dt class="label">IBAN</dt><dd>DE14 1001 1001 2849 3506 03</dd></div>
-                <div><dt class="label">Référence</dt><dd lang="de">Unterstützung Produktion Dem Schweigen so nah</dd></div>
-              </dl>
-              <p>Ou via PayPal : <a href="https://paypal.me/demschweigensonah" target="_blank" rel="noopener">paypal.me/demschweigensonah ↗</a></p>
-            </div></noscript>
-            <!-- Kontodaten ohne JavaScript: gleiche Werte wie BANK in js/main.js und im deutschen index.html. -->
-          </div>
-          <div class="support-what">
-            <h4 class="support-h">Ce que devient votre contribution</h4>
-            <p>Deux cas de figure, et dans les deux, votre contribution va à ce film :</p>
-            <ol class="support-cases">
-              <li><b>Le film est tourné comme prévu en février 2027.</b> Votre contribution finance directement le tournage et la postproduction.</li>
-              <li><b>Le tournage est reporté, faute de financement complet.</b> Nous utilisons alors votre contribution pour la réalisation ultérieure du film.</li>
-            </ol>
-            <p><b>Vous recevez votre contrepartie dans tous les cas.</b></p>
-          </div>
-        </div>
-        <div class="support-tiers">
-          <h4 class="support-h">Nos contreparties</h4>
-          <table class="tiers">
-            <thead><tr><th scope="col" class="label muted">Votre contribution</th><th scope="col" class="label muted">Ce que vous recevez</th></tr></thead>
-            <tbody>
-              <tr class="is-free"><th scope="row">Montant libre</th><td>Don libre, sans contrepartie. Tout va au film.</td></tr>
-              <tr><th scope="row">15 €</th><td>Votre nom au générique</td></tr>
-              <tr><th scope="row">30 €</th><td>Votre nom au générique + le film en avant-première en ligne</td></tr>
-              <tr><th scope="row">60 €</th><td>Votre nom au générique + le film en avant-première en ligne + un message vidéo personnel depuis le plateau</td></tr>
-              <tr><th scope="row">100 €</th><td>Votre nom au générique + le film en avant-première en ligne + une affiche du film dédicacée</td></tr>
-              <tr><th scope="row">150 €</th><td>Votre nom au générique + invitation à l’avant-première de l’équipe à Berlin pour vous et une personne de votre choix</td></tr>
-              <tr><th scope="row">250 €</th><td>Votre nom au générique + visite du tournage avec déjeuner en compagnie des comédiens et de l’équipe + avant-première de l’équipe</td></tr>
-              <tr><th scope="row">400 €</th><td>Votre nom au générique parmi les interprètes + figuration dans la scène de la fête au jardin + avant-première de l’équipe</td></tr>
-              <tr><th scope="row">1 000 €</th><td>Votre nom au générique + dîner avec l’équipe à Berlin + avant-première de l’équipe</td></tr>
-            </tbody>
-          </table>
-          <p class="muted">Vous souhaitez donner un autre montant ? Avec plaisir ! Vous recevez la contrepartie du palier le plus élevé atteint par votre contribution. Les visites de tournage et les rôles de figuration sont limités. Vous recevez votre contrepartie dans tous les cas, même si le tournage devait être reporté.</p>
-          <h4 class="support-h">Pour les entreprises : partenaires et sponsors</h4>
-          <table class="tiers">
-            <thead><tr><th scope="col" class="label muted">Votre contribution</th><th scope="col" class="label muted">Ce que vous recevez</th></tr></thead>
-            <tbody>
-              <tr><th scope="row">500 €</th><td>Votre logo sur notre site + votre nom au générique</td></tr>
-              <tr><th scope="row">1 000 €</th><td>Votre logo sur le site, l’affiche et le dossier de presse + votre nom au générique + mention sur nos réseaux sociaux</td></tr>
-              <tr><th scope="row">2 500 €</th><td>Votre logo sur le site, l’affiche et le dossier de presse + votre nom au générique + projection privée pour votre entreprise, suivie sur demande d’une rencontre autour du film</td></tr>
-              <tr><th scope="row">5 000 €</th><td>Mention « Unterstützender Produzent » (producteur associé) avant le film + votre logo sur le site, l’affiche et le dossier de presse + avant-première de l’équipe</td></tr>
-            </tbody>
-          </table>
-          <p class="muted">Vous recevez une facture. N’hésitez pas à nous contacter : <a href="mailto:ffd_production@t-online.de">ffd_production@t-online.de</a></p>
-          <p class="support-note">Pour que nous puissions vous remercier : merci d’indiquer votre nom et votre adresse e-mail dans la référence de votre virement, ou en message sur PayPal. Si vous ne souhaitez pas de contrepartie, indiquez simplement « Freiwillige Spende » (don libre). Votre contribution n’est pas remboursable. Si le tournage est reporté, elle sera affectée à la réalisation ultérieure du film. N’étant pas une association d’intérêt général, nous ne pouvons pas délivrer de reçus fiscaux.</p>
-        </div>
-      </div>
-    </div>
-    <a class="next" href="#abgeschlossen"><span>Projets terminés</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15M5 12l7 7 7-7"/></svg></a>
-  </section>
-
-  <section id="abgeschlossen" class="sec" data-label="Terminés">
-    <svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
-      <symbol id="laurel-branch" viewBox="0 0 28 72"><path d="M22 70C9 58 5 34 12 4" fill="none" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><g fill="currentColor"><path d="M20 62c-1-5 2-9 7-10-1 5-3 9-7 10z"/><path d="M15 60c-5-1-9-4-9-9 5 0 9 3 9 9z"/><path d="M14 50c0-5 3-9 8-10 0 5-3 9-8 10z"/><path d="M10 47C6 45 3 41 4 36c5 1 7 5 6 11z"/><path d="M10 36c1-5 4-8 9-8-1 5-4 8-9 8z"/><path d="M8 32C4 29 3 25 5 20c4 2 5 7 3 12z"/><path d="M9 22c2-4 5-7 10-6-2 4-5 7-10 6z"/><path d="M10 14C7 11 7 7 9 3c3 3 3 7 1 11z"/></g></symbol>
-    </defs></svg>
-    <div class="wrap sec-body">
-      <header class="sec-head"><h2 class="label">03 · Projets terminés</h2></header>
-      <article class="project project-done" data-project="amar">
-        <div class="project-body">
-          <header class="project-head">
-            <h3 class="title project-title">AMAR &amp; LENA</h3>
-            <p class="project-byline">Court métrage · 2024 · 15 min 15</p>
-          </header>
-          <p class="lede project-lede">Farouk El-Khalili interprète Amar et a participé au film en tant que producteur et coscénariste. Le film a été présenté dans des festivals internationaux et a reçu plusieurs prix.</p>
-          <ul class="credits">
-            <li><span class="label">Réalisation :</span> Peter Klomfass, Frieda Yovogan</li>
-            <li><span class="label">Scénario :</span> Frieda Yovogan, Farouk El-Khalili</li>
-            <li><span class="label">Production :</span> Lukas Waldvogel, Farouk El-Khalili, Johanna Lameter</li>
-            <li><span class="label">Distribution :</span> Farouk El-Khalili, Diane Bödrich, Fred Aaron Blake <small class="muted">· Invitée spéciale : Seyran Ateş</small></li>
-          </ul>
-          <dl class="project-team">
-            <div><dt class="label">Première</dt><dd>BIFF &amp; web</dd></div>
-            <div><dt class="label">Financement</dt><dd>Petit budget</dd></div>
-          </dl>
-          <div><a class="btn-ghost" href="https://youtu.be/1wVqmR_68P0" target="_blank" rel="noopener">Voir le film ↗</a></div>
-        </div>
-        <figure class="project-media frame">
-          <button class="still poster" type="button" data-zoom aria-label="Agrandir l’affiche"><img src="/img/amar-lena-plakat.jpg" alt="Affiche d’Amar &amp; Lena : un couple, front contre front, devant un bâtiment en briques aux fenêtres éclairées" width="800" height="1132"></button>
-        </figure>
-        <div class="project-awards">
-          <span class="label">Prix</span>
-          <ul class="laurels">
-          <li class="laurel">
-            <svg class="laurel-br" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-            <div class="laurel-txt"><span class="laurel-res label">Lauréat</span><span class="laurel-year">2026</span><span class="laurel-fest">Istanbul Women Film Awards</span><span class="laurel-cat">Best Short Film</span></div>
-            <svg class="laurel-br is-r" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-          </li>
-          <li class="laurel">
-            <svg class="laurel-br" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-            <div class="laurel-txt"><span class="laurel-res label">Lauréat</span><span class="laurel-year">2025</span><span class="laurel-fest">Berlin Indie Film Festival</span><span class="laurel-cat">Best Short</span></div>
-            <svg class="laurel-br is-r" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-          </li>
-          <li class="laurel">
-            <svg class="laurel-br" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-            <div class="laurel-txt"><span class="laurel-res label">Lauréat</span><span class="laurel-year">2025</span><span class="laurel-fest">Berlin Indie Film Festival</span><span class="laurel-cat">Best Actor</span></div>
-            <svg class="laurel-br is-r" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-          </li>
-          <li class="laurel">
-            <svg class="laurel-br" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-            <div class="laurel-txt"><span class="laurel-res label">Lauréat</span><span class="laurel-year">2025</span><span class="laurel-fest">Rome International Movie Awards</span><span class="laurel-cat">Best Actor</span></div>
-            <svg class="laurel-br is-r" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-          </li>
-          <li class="laurel">
-            <svg class="laurel-br" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-            <div class="laurel-txt"><span class="laurel-res label">Lauréat</span><span class="laurel-year">2025</span><span class="laurel-fest">Kalpavriksha International Film Festival (en ligne)</span><span class="laurel-cat">Best Key Cast Indie Short Film</span></div>
-            <svg class="laurel-br is-r" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-          </li>
-          <li class="laurel is-nom">
-            <svg class="laurel-br" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-            <div class="laurel-txt"><span class="laurel-res label">Nommé</span><span class="laurel-year">2025</span><span class="laurel-fest">Camgaroo Award</span><span class="laurel-cat">Prix spécial <span lang="de">Liebe, Glaube, Hoffnung</span></span></div>
-            <svg class="laurel-br is-r" viewBox="0 0 28 72" aria-hidden="true" focusable="false"><use href="#laurel-branch"/></svg>
-          </li>
-          </ul>
-        </div>
-        <ul class="stills">
-          <li><button class="still" type="button" data-zoom aria-label="Agrandir l’image"><img src="/img/amar-lena-still-laterne.jpg" alt="Image extraite d’Amar &amp; Lena : un couple, front contre front, la nuit sous un réverbère devant une usine" width="1800" height="750" loading="lazy" decoding="async"></button></li>
-          <li><button class="still" type="button" data-zoom aria-label="Agrandir l’image"><img src="/img/amar-lena-still-tisch.jpg" alt="Image extraite d’Amar &amp; Lena : quatre personnes à une table dressée, une femme pose la main sur l’épaule d’un homme" width="1200" height="499" loading="lazy" decoding="async"></button></li>
-          <li><button class="still" type="button" data-zoom aria-label="Agrandir l’image"><img src="/img/amar-lena-still-treppe.jpg" alt="Image extraite d’Amar &amp; Lena : une femme au foulard vert devant un large escalier en pierre" width="1200" height="499" loading="lazy" decoding="async"></button></li>
-          <li><button class="still" type="button" data-zoom aria-label="Agrandir l’image"><img src="/img/amar-lena-still-waldweg.jpg" alt="Image extraite d’Amar &amp; Lena : deux femmes discutent sur un chemin forestier, deux autres les observent" width="1200" height="499" loading="lazy" decoding="async"></button></li>
-        </ul>
-        <p class="label muted credit">Images et affiche © FFD Production</p>
-      </article>
-    </div>
-    <a class="next" href="#vita-ffd"><span>Filmographie FFD Production</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15M5 12l7 7 7-7"/></svg></a>
-  </section>
-
-  <section id="vita-ffd" class="sec" data-label="Filmographie">
-    <div class="wrap sec-body">
-      <header class="sec-head"><h2 class="label">04 · Filmographie FFD Production</h2><p class="title" aria-hidden="true">Filmographie FFD Production</p></header>
-      <ol class="timeline">
-        <li>
-          <span class="tl-year">En cours</span>
-          <div class="tl-body"><em lang="de">Dem Schweigen so nah</em> <small>(titre provisoire)</small><p class="tl-meta">Court métrage · Réalisation : Farouk El-Khalili, Simone Geißler</p></div>
-        </li>
-        <li>
-          <span class="tl-year">2024</span>
-          <div class="tl-body"><em>AMAR &amp; LENA</em><p class="tl-meta">Court métrage · Réalisation : Peter Klomfass, Frieda Yovogan</p></div>
-        </li>
-      </ol>
-      <h3 class="label muted tl-group">Premiers projets</h3>
-      <ol class="timeline timeline-early">
-        <li>
-          <span class="tl-year">2022</span>
-          <div class="tl-body"><em>Smoke</em><p class="tl-meta">Court métrage · Réalisation : Ewa Wikiel</p></div>
-        </li>
-        <li>
-          <span class="tl-year">2019–2020</span>
-          <div class="tl-body"><em>Zahra – A Declaration of Love to Godard</em><p class="tl-meta">Réalisation : Ewa Wikiel · avant la création de FFD Production</p>
-            <img class="tl-img" src="/img/zahra.jpg" alt="Image extraite de Zahra – A Declaration of Love to Godard" width="1100" height="619" loading="lazy" decoding="async"></div>
-        </li>
-      </ol>
     </div>
     <a class="next" href="#geschichte"><span>Histoire</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15M5 12l7 7 7-7"/></svg></a>
   </section>
 
   <section id="geschichte" class="sec" data-label="Histoire">
     <div class="wrap sec-body">
-      <header class="sec-head"><h2 class="label">05 · Histoire</h2></header>
+      <header class="sec-head"><h2 class="label">01 · Histoire</h2></header>
       <div class="story">
         <blockquote class="quote"><p>Des histoires qui restent.</p></blockquote>
         <div class="story-body">
@@ -293,86 +75,33 @@
         </div>
       </div>
     </div>
-    <a class="next" href="#gruender"><span>Le fondateur</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15M5 12l7 7 7-7"/></svg></a>
+    <a class="next" href="#news"><span>Actualités</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15M5 12l7 7 7-7"/></svg></a>
   </section>
 
-  <section id="gruender" class="sec" data-label="Fondateur">
+  <section id="news" class="sec" data-label="Actualités">
     <div class="wrap sec-body">
-      <header class="sec-head"><h2 class="label">06 · Le fondateur</h2></header>
-      <div class="split split-portrait">
-        <figure class="split-photo">
-          <img src="/img/farouk-portraet-gross.jpg" alt="Portrait de Farouk El-Khalili en veste de cuir noire, cheveux détachés, le regard grave" width="880" height="1100" loading="lazy" decoding="async">
-          <figcaption class="credit">Photo : Ronny Wunderlich</figcaption>
-        </figure>
-        <div class="split-text">
-          <h3 class="title">Farouk El-Khalili</h3>
-          <p class="label muted">Comédien · Auteur · Producteur</p>
-          <div class="prose">
-            <p>Né à Berlin en 1981, Farouk El-Khalili a étudié l’art dramatique au Berlin Acting Studio. Il travaille comme comédien, mannequin, animateur et voix pour le cinéma, la télévision et le théâtre.</p>
-            <p>Sur AMAR &amp; LENA, il était producteur et coscénariste ; sur <span lang="de">Dem Schweigen so nah</span> (titre provisoire), il est producteur et coréalise le film avec Simone Geißler (Haus der Stille).</p>
-          </div>
-          <blockquote class="founder-voice">
-            <span class="label">En ses propres mots</span>
-            <p>Je viens du jeu d’acteur. J’y ai appris à comprendre les personnages de l’intérieur, y compris ceux qui sont contradictoires ou qui commettent des erreurs. C’est ce regard que je veux aussi apporter en tant que producteur.</p>
-            <p>Avec FFD Production, je raconte des histoires qui me tiennent à cœur. Des histoires de personnes aux prises avec les attentes de la société, et de sujets dont on parle trop rarement. Avec AMAR &amp; LENA, c’était la question de savoir à quel point nous sommes libres de mener notre vie. Avec « <span lang="de">Dem Schweigen so nah</span> », ce sont les violences domestiques et le silence qui les entoure.</p>
-            <p>Je crois que les films peuvent faire bouger les choses lorsqu’ils sont sincères et restent proches de leurs personnages.</p>
-          </blockquote>
-        </div>
-      </div>
+      <header class="sec-head"><h2 class="label">02 · Actualités</h2><p class="title" aria-hidden="true">Actualités</p></header>
+      <div class="feed" data-news data-limit="3"></div>
+      <noscript><p class="muted">Les actualités sont chargées avec JavaScript.</p></noscript>
     </div>
-    <a class="next" href="#vita"><span>Parcours</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15M5 12l7 7 7-7"/></svg></a>
+    <a class="next" href="#entdecken"><span>Découvrir</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15M5 12l7 7 7-7"/></svg></a>
   </section>
 
-  <section id="vita" class="sec" data-label="Parcours">
+  <section id="entdecken" class="sec" data-label="Découvrir">
     <div class="wrap sec-body">
-      <header class="sec-head"><h2 class="label">07 · Parcours</h2><h3 class="title">Parcours de Farouk El-Khalili</h3></header>
-      <div class="vita">
-        <div class="tabs" role="tablist" aria-label="Parcours par domaine"><button type="button" role="tab" id="vita-t-0" aria-controls="vita-p-0" aria-selected="true" tabindex="0">Cinéma</button><button type="button" role="tab" id="vita-t-1" aria-controls="vita-p-1" aria-selected="false" tabindex="-1">Télévision</button><button type="button" role="tab" id="vita-t-2" aria-controls="vita-p-2" aria-selected="false" tabindex="-1">Théâtre</button></div>
-        <div role="tabpanel" id="vita-p-0" aria-labelledby="vita-t-0" class="vpanel">
-          <h4 class="vpanel-h">Cinéma</h4>
-          <ul class="vlist">
-            <li class="vrow"><span class="vrow-y">2024</span><span class="vrow-t">AMAR &amp; LENA</span><span class="vrow-m">Court métrage · FFD Production · Réalisation : Peter Klomfass, Frieda Yovogan</span></li>
-            <li class="vrow"><span class="vrow-y">2019</span><span class="vrow-t">Berlin, Berlin – Der Film</span><span class="vrow-m">Cinéma · ARD · Réalisation : Franziska Meyer Price</span></li>
-          </ul>
-        </div>
-        <div role="tabpanel" id="vita-p-1" aria-labelledby="vita-t-1" class="vpanel">
-          <h4 class="vpanel-h">Télévision</h4>
-          <ul class="vlist">
-            <li class="vrow"><span class="vrow-y">2024–2025</span><span class="vrow-t">High Stakes</span><span class="vrow-m">ZDF / Odeon Fiction · Réalisation : Marijana Verhoef</span></li>
-            <li class="vrow"><span class="vrow-y">2019</span><span class="vrow-t">SOKO Stuttgart</span><span class="vrow-m">Série · ZDF</span></li>
-            <li class="vrow"><span class="vrow-y">2018</span><span class="vrow-t">Nix Festes</span><span class="vrow-m">Série · ZDFneo · Réalisation : Christoph Schnee</span></li>
-            <li class="vrow"><span class="vrow-y">2016</span><span class="vrow-t">Ein Mann unter Verdacht</span><span class="vrow-m">Téléfilm · ZDF · Réalisation : Thomas Stuber</span></li>
-          </ul>
-        </div>
-        <div role="tabpanel" id="vita-p-2" aria-labelledby="vita-t-2" class="vpanel">
-          <h4 class="vpanel-h">Théâtre</h4>
-          <ul class="vlist">
-            <li class="vrow"><span class="vrow-y">2026</span><span class="vrow-t">Likedeeler</span><span class="vrow-m">Störtebeker Festspiele</span></li>
-            <li class="vrow"><span class="vrow-y">2025</span><span class="vrow-t">Aus dem Nichts</span><span class="vrow-m">Theater der Altmark, Stendal</span></li>
-            <li class="vrow"><span class="vrow-y">2021, 2023</span><span class="vrow-t">Francesca da Rimini</span><span class="vrow-m">Deutsche Oper Berlin · Mise en scène : Christoph Loy</span></li>
-            <li class="vrow"><span class="vrow-y">2022–2023</span><span class="vrow-t">Corinna &amp; David</span><span class="vrow-m">Schlosspark Theater · Mise en scène : Irene Christ</span></li>
-            <li class="vrow"><span class="vrow-y">2020</span><span class="vrow-t">Winnetou und das Geheimnis um Old Surehand</span><span class="vrow-m">Karl-May-Festspiele Bayern, Pullman City</span></li>
-            <li class="vrow"><span class="vrow-y">2014–2017</span><span class="vrow-t">Das Passionsspiel</span><span class="vrow-m">Spilwut · Mise en scène : Roman Streisand</span></li>
-          </ul>
-        </div>
-      </div>
-      <div class="vita-more">
-        <div class="vita-edu">
-          <span class="label">Formation</span>
-          <p>Formation d’acteur au Berlin Acting Studio. Membre du BFFS (fédération allemande des comédiennes et comédiens).</p>
-        </div>
-        <ul class="vita-links">
-          <li><a class="btn-ghost" href="https://www.filmmakers.eu/de/actors/farouk-el-khalili/video/30141" target="_blank" rel="noopener">Voir la bande démo ↗</a></li>
-          <li><a class="btn-ghost" href="https://agenturfrehse.com/schauspieler/farouk-el-khalili/" target="_blank" rel="noopener">Voir le profil d’agence ↗</a></li>
-        </ul>
-      </div>
+      <header class="sec-head"><h2 class="label">03 · Découvrir</h2></header>
+      <ul class="tiles">
+        <li><a class="tile" href="/fr/productions.html"><span class="tile-img frame"><img src="/img/amar-lena-still-laterne.jpg" alt="" width="1800" height="750" loading="lazy" decoding="async"></span><span class="label">Productions</span><span class="tile-t">AMAR &amp; LENA et premiers projets</span></a></li>
+        <li><a class="tile" href="/fr/dem-schweigen-so-nah.html"><span class="tile-img frame"><img src="/img/plakat-dem-schweigen-so-nah.jpg" alt="" width="820" height="1230" loading="lazy" decoding="async"></span><span class="label">Projet en cours</span><span class="tile-t">Dem Schweigen so nah</span></a></li>
+        <li><a class="tile" href="/fr/a-propos.html"><span class="tile-img frame"><img src="/img/farouk-portraet-gross.jpg" alt="" width="880" height="1100" loading="lazy" decoding="async"></span><span class="label">À propos</span><span class="tile-t">Farouk El-Khalili &amp; Simone Geißler</span></a></li>
+      </ul>
     </div>
     <a class="next" href="#kontakt"><span>Contact</span><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="M12 4v15M5 12l7 7 7-7"/></svg></a>
   </section>
 
   <section id="kontakt" class="sec" data-label="Contact">
     <div class="wrap sec-body">
-      <header class="sec-head"><h2 class="label">08 · Contact</h2><p class="title" aria-hidden="true">Contact</p></header>
+      <header class="sec-head"><h2 class="label">04 · Contact</h2><p class="title" aria-hidden="true">Contact</p></header>
       <div class="contact-cards">
         <div class="contact-card card">
           <span class="label">FFD Production</span>
@@ -406,38 +135,6 @@
   </div>
 </footer>
 
-<dialog id="dlg-bank" class="dlg" aria-labelledby="db-title">
-  <div class="dlg-head"><span class="label">Soutenir · Virement</span><button class="dlg-x" type="button" data-close>Fermer</button></div>
-  <div class="dlg-body">
-    <div class="dlg-intro">
-      <h2 class="title" id="db-title" lang="de">Dem <span class="rot">Schweigen</span> so nah</h2>
-      <p class="muted">Effectuez un virement SEPA directement sur le compte de FFD Production. Si votre application bancaire lit les codes QR de virement (EPC/GiroCode), elle remplit automatiquement toutes les informations.</p>
-    </div>
-    <div class="dlg-amounts">
-      <span class="label muted">Choisir un montant (facultatif)</span>
-      <div class="amounts" role="group" aria-label="Montant">
-        <button type="button" data-amt="15" aria-pressed="false">15 €</button><button type="button" data-amt="30" aria-pressed="false">30 €</button><button type="button" data-amt="60" aria-pressed="true">60 €</button>
-        <button type="button" data-amt="100" aria-pressed="false">100 €</button><button type="button" data-amt="250" aria-pressed="false">250 €</button><button type="button" data-amt="1000" aria-pressed="false">1 000 €</button>
-        <button type="button" data-amt="0" aria-pressed="false">Autre montant</button>
-      </div>
-    </div>
-    <div class="bank">
-      <dl>
-        <div class="f"><dt class="label">Titulaire du compte</dt><dd id="b-name"></dd><button class="copy" type="button" data-copy="b-name">Copier</button></div>
-        <div class="f"><dt class="label">IBAN</dt><dd id="b-iban"></dd><button class="copy" type="button" data-copy="b-iban">Copier</button></div>
-        <div class="f"><dt class="label">Référence</dt><dd id="b-ref" lang="de"></dd><button class="copy" type="button" data-copy="b-ref">Copier</button></div>
-      </dl>
-      <div class="qr"><div id="qr" role="img" aria-label="Code QR de virement (GiroCode)"></div><p class="label">Scannez le code QR avec votre application bancaire</p></div>
-    </div>
-    <p class="support-note">Merci d’ajouter votre nom et votre adresse e-mail à la référence du virement, afin que nous puissions vous remercier. Sans contrepartie, indiquez simplement « Freiwillige Spende » (don libre).</p>
-    <div class="pp">
-      <span class="label muted">Ou via PayPal</span>
-      <span class="pp-url" id="b-pp">https://paypal.me/demschweigensonah</span>
-      <div class="btn-row"><a class="btn-ghost" href="https://paypal.me/demschweigensonah" target="_blank" rel="noopener">Ouvrir PayPal ↗</a><button class="copy" type="button" data-copy="b-pp">Copier le lien</button></div>
-    </div>
-  </div>
-</dialog>
-
 <!-- Übersetzung des Impressums (rechtlich maßgeblich ist die deutsche Fassung in impressum.html). -->
 <dialog id="dlg-imp" class="dlg" aria-labelledby="imp-title">
   <div class="dlg-head"><span class="label">Informations légales</span><button class="dlg-x" type="button" data-close>Fermer</button></div>
@@ -450,15 +147,9 @@
   </div>
 </dialog>
 
-<dialog id="dlg-img" class="dlg dlg-img" aria-label="Image agrandie">
-  <div class="dlg-head"><span class="label">AMAR &amp; LENA</span><button class="dlg-x" type="button" data-close>Fermer</button></div>
-  <img id="zoom" alt="">
-</dialog>
-
 <script src="/vendor/gsap.min.js" defer></script>
 <script src="/vendor/ScrollTrigger.min.js" defer></script>
 <script src="/vendor/lenis.min.js" defer></script>
-<script src="/vendor/qrcode.min.js" defer></script>
 <script src="/js/news.js" defer></script>
 <script src="/js/main.js" defer></script>
 </body>

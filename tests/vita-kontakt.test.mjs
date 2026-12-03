@@ -7,6 +7,7 @@ let srv;
 before(async () => { srv = await startServer(); });
 after(async () => { await srv.close(); });
 
+// Vita liegt seit der Aufteilung auf /ueber-uns.html, Kontakt und Impressum-Dialog auf der Startseite.
 async function withPage(fn, opts, path = '/') {
   const { page, browser } = await openPage(srv.url + path, opts);
   try { await fn(page); } finally { await browser.close(); }
@@ -34,7 +35,7 @@ test('tabs', async () => {
     assert.ok(await panel.isVisible());
     assert.match(await panel.textContent(), /Deutsche Oper Berlin/);
     assert.equal(await page.locator('#vita [role="tabpanel"]:visible').count(), 1);
-  });
+  }, {}, '/ueber-uns.html');
 });
 
 test('tabs no-JS', async () => {
@@ -42,7 +43,7 @@ test('tabs no-JS', async () => {
     assert.equal(await page.locator('#vita [role="tabpanel"]').count(), 3);
     assert.equal(await page.locator('#vita [role="tabpanel"]:visible').count(), 3);
     assert.equal(await page.locator('#vita [hidden]').count(), 0);
-  }, { js: false });
+  }, { js: false }, '/ueber-uns.html');
 });
 
 test('ausbildung', async () => {
@@ -50,7 +51,7 @@ test('ausbildung', async () => {
     const t = await page.locator('#vita').textContent();
     assert.match(t, /Berlin Acting Studio/);
     assert.match(t, /BFFS/);
-  });
+  }, {}, '/ueber-uns.html');
 });
 
 test('vita AMAR & LENA credits', async () => {
@@ -58,7 +59,7 @@ test('vita AMAR & LENA credits', async () => {
     const row = page.locator('#vita .vrow', { hasText: 'AMAR & LENA' });
     assert.equal(await row.count(), 1);
     assert.match(await row.textContent(), /Regie: Peter Klomfass, Frieda Yovogan/);
-  });
+  }, {}, '/ueber-uns.html');
 });
 
 test('contact cards', async () => {
@@ -85,7 +86,7 @@ test('impressum', async () => {
     await page.waitForSelector('#dlg-imp[open]');
   }, {}, '/#impressum');
   await withPage(async (page) => {
-    const link = page.locator('footer a[href="impressum.html"]');
+    const link = page.locator('footer a[href="/impressum.html"]');
     assert.equal(await link.count(), 1);
     assert.equal(await page.locator('#dlg-imp[open]').count(), 0);
     await link.click();

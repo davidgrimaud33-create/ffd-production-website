@@ -59,17 +59,26 @@ document.addEventListener('click',e=>{
   history.replaceState(null,'','#'+id);
 });
 
-/* Sprachumschalter: aktuellen Abschnitt mitnehmen (beide Sprachfassungen haben dieselben IDs) */
+/* Sprachumschalter: alle Fassungen einer Seite haben dieselben Abschnitts-IDs.
+   Beim Wechsel den Abschnitt mitnehmen, der gerade die Mitte des Bildschirms schneidet. */
 document.querySelectorAll('.lang a').forEach(a=>a.addEventListener('click',()=>{
-  const cur=document.querySelector('.dots a[aria-current="true"]'), h=cur?cur.getAttribute('href'):location.hash;
-  if(h&&h.length>1) a.href=a.getAttribute('href').split('#')[0]+h;
+  const mid=innerHeight/2, cur=[...document.querySelectorAll('main > section')].find(s=>{ const r=s.getBoundingClientRect(); return r.top<=mid&&r.bottom>mid });
+  const top=document.querySelector('main > section');
+  if(cur&&cur!==top) a.href=a.getAttribute('href').split('#')[0]+'#'+cur.id;
 }));
 
 /* Alte Adressen (bereits geteilte Links) auf die neuen Abschnitte umbiegen */
 const ALIAS={projekt:'projekte',aktuelles:'news',filme:'abgeschlossen',ueber:'geschichte'};
+/* Seit der Aufteilung in mehrere Seiten: Abschnitte, die nicht mehr auf der Startseite liegen, auf ihrer Seite öffnen.
+   Die Ziel-Adresse kommt aus der Kopfzeile (data-page), damit jede Sprache auf ihre eigene Unterseite führt. */
+const MOVED={projekte:'dssn',unterstuetzen:'dssn',abgeschlossen:'prod','vita-ffd':'prod',gruender:'team',vita:'team',simone:'team'};
 function initialHash(){
   let id=decodeURIComponent(location.hash.slice(1)); if(!id) return null;
   if(ALIAS[id]){ id=ALIAS[id]; history.replaceState(null,'','#'+id) }
+  if(!document.getElementById(id)&&MOVED[id]){
+    const link=document.querySelector('.site-nav a[data-page="'+MOVED[id]+'"]');
+    if(link){ location.replace(link.getAttribute('href')+'#'+id); return null }
+  }
   return document.getElementById(id)?id:null;
 }
 const startId=initialHash();
@@ -90,18 +99,6 @@ if(startId){
 
 /* Intro: Logo sanft einblenden (nur ohne reduzierte Bewegung) */
 if(hasGsap&&!reduce) gsap.from('.intro-logo',{opacity:0,scale:.98,duration:1.2,ease:'power2.out'});
-
-/* Punkte-Navigation: aktiver Abschnitt = der, der die Mitte des Viewports schneidet; im Intro ausgeblendet */
-const dots=document.querySelector('.dots');
-if(dots&&window.IntersectionObserver){
-  const links=[...dots.querySelectorAll('a[href^="#"]')];
-  const setActive=id=>{
-    dots.classList.toggle('is-on',id!=='intro');
-    links.forEach(a=>{ if(a.getAttribute('href')==='#'+id) a.setAttribute('aria-current','true'); else a.removeAttribute('aria-current') });
-  };
-  const io=new IntersectionObserver(es=>es.forEach(e=>{ if(e.isIntersecting) setActive(e.target.id) }),{rootMargin:'-50% 0px -50% 0px'});
-  document.querySelectorAll('main > section').forEach(s=>io.observe(s));
-}
 
 /* Mobiles Menü: Dialog, Lenis während der Anzeige anhalten */
 const menu=document.getElementById('menu'), menuBtn=document.querySelector('.menu-btn');

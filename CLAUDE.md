@@ -5,11 +5,15 @@ Kein Framework. Bearbeitet wird direkt in `public/`. Einziger Build-Schritt: `sc
 
 ## Aufbau
 
-Der Relaunch (Branch `relaunch`) ist ein One-Pager mit neun Abschnitten. Veröffentlicht wird weiterhin nur von `main` (siehe „Veröffentlichen“).
+Seit Branch `neue-struktur`: vier Seiten je Sprache statt One-Pager. Veröffentlicht wird nur von `main` (siehe „Veröffentlichen“).
 
 ```
 public/            ← alles, was online geht
-  index.html       Startseite (One-Pager, alle Abschnitte + Dialoge: Projekt, Unterstützen, Impressum)
+  index.html                 Startseite: Intro, Geschichte, News, Entdecken (Kacheln), Kontakt + Impressum-Dialog
+  produktionen.html          Abgeschlossene Projekte (AMAR & LENA) und Filmografie + Bild-Zoom
+  dem-schweigen-so-nah.html  Aktuelles Projekt, Unterstützen + Überweisungs-Dialog (GiroCode)
+  ueber-uns.html             Farouk (Gründer, Vita) und Simone Geißler
+  fr/, en/         dieselben vier Seiten auf Französisch / Englisch (siehe „Sprachen“)
   datenschutz.html Datenschutzerklärung (ohne main.js)
   impressum.html   Impressum als eigene Seite (ohne main.js), Ausweichweg ohne JavaScript
   css/fonts.css    Schrift: nur Inter (variabel), Dateien in fonts/ (Lora/Oswald/Source Serif liegen dort noch, werden nicht geladen)
@@ -28,7 +32,13 @@ scripts/build-content.mjs      content/ → public/data/ (prüft Pflichtfelder, 
 .pages.yml                     Eingabemasken für Pages CMS
 ```
 
-Abschnitts-IDs in `index.html`, `fr/index.html` und `en/index.html` (Reihenfolge): `intro`, `news`, `projekte`, `abgeschlossen`, `vita-ffd`, `geschichte`, `gruender`, `vita`, `kontakt`. Jeder Abschnitt hat unten einen Pfeil zum nächsten (der letzte führt nach oben zu `#intro`). Alte Anker (`#projekt`, `#aktuelles`, `#filme`, `#ueber`) werden auf die neuen umgeleitet.
+Seiten und Abschnitts-IDs (in allen Sprachen gleich):
+- Startseite: `intro`, `geschichte`, `news`, `entdecken`, `kontakt`
+- Produktionen: `abgeschlossen`, `vita-ffd`
+- Dem Schweigen so nah: `projekte` (darin `unterstuetzen`)
+- Über uns: `gruender`, `vita`, `simone`
+
+Jeder Abschnitt hat unten einen Pfeil zum nächsten; der letzte Abschnitt einer Unterseite führt zur nächsten Seite, Kontakt auf der Startseite nach oben. Kopfzeile `.site-head` auf allen Seiten: Wortmarke, Seiten-Navigation (`data-page="prod|dssn|team"`), Sprachumschalter; mobil ersetzt der runde Menü-Knopf die Navigation. Alte Anker der Startseite (z. B. `/#projekte`, `/#vita`, auch `#projekt`, `#filme`) leitet `main.js` auf die neue Seite um (`MOVED`). Auf Unterseiten ist die erste Überschrift ein `h1`; das Abschnitts-Label darüber ist dort ein `p.label`.
 
 ## Tests
 
@@ -50,19 +60,28 @@ Jede Speicherung ist ein Commit auf `main` und geht über die GitHub Action auto
 
 **Keine externen Ressourcen einbinden** (kein Google Fonts, kein CDN, keine eingebetteten Videos, kein Tracking). Die Datenschutzerklärung sagt ausdrücklich, dass beim Aufruf keine Daten an Dritte gehen. Wer etwas Externes hinzufügt, muss `datenschutz.html` mit anpassen.
 
-Das Impressum ist ein Dialog auf der Startseite und lässt sich direkt über `index.html#impressum` öffnen. Der Footer-Link zeigt auf `impressum.html`; mit JavaScript öffnet sich stattdessen der Dialog.
+Das Impressum ist ein Dialog auf der Startseite und lässt sich direkt über `index.html#impressum` öffnen. Der Footer-Link zeigt auf `impressum.html`; mit JavaScript öffnet sich stattdessen der Dialog. Auf den Unterseiten gibt es keinen Dialog: Der Footer-Link führt dort auf `impressum.html` (DE) bzw. `/fr/#impressum` und `/en/#impressum`.
 
 **Doppelt gepflegte Stellen (immer beide ändern):**
 - Impressum: Dialog `#dlg-imp` in `index.html` und `impressum.html` (ein Test vergleicht die Absätze).
-- Kontodaten: `BANK` in `js/main.js` und der `<noscript>`-Block in `#projekte` in `index.html`, `fr/index.html` und `en/index.html`.
-- Alle Inhalte der Startseite: `index.html`, `fr/index.html` und `en/index.html` (siehe „Sprachen“).
+- Kontodaten: `BANK` in `js/main.js` und der `<noscript>`-Block in `#projekte` in den drei Projektseiten `dem-schweigen-so-nah.html`.
+- Alle Seiten: deutsche, französische und englische Fassung (siehe „Sprachen“).
+- Kopfzeile und Fußzeile stehen in jeder der zwölf Seiten.
 
 ## Sprachen: Deutsch, Französisch, Englisch
 
-- Deutsch: `public/index.html` (unter `/`), Französisch: `public/fr/index.html` (unter `/fr/`), Englisch: `public/en/index.html` (unter `/en/`). Drei getrennte, von Hand gepflegte HTML-Dateien mit **identischem Aufbau** (gleiche IDs, Bilder, Links). In `fr/` und `en/` sind alle Pfade absolut (`/css/…`, `/img/…`), sonst zeigen sie unter `/fr/` bzw. `/en/` ins Leere.
-- **Jede inhaltliche Änderung an `index.html` auch in `fr/index.html` und `en/index.html` nachziehen** (übersetzt). `tests/fr.test.mjs` prüft, dass IDs, Bilder und Links in allen drei Dateien übereinstimmen.
+- Je Seite drei von Hand gepflegte HTML-Dateien mit **identischem Aufbau** (gleiche IDs, Bilder, Links):
+
+  | Seite | Deutsch | Französisch | Englisch |
+  |---|---|---|---|
+  | Start | `index.html` | `fr/index.html` | `en/index.html` |
+  | Produktionen | `produktionen.html` | `fr/productions.html` | `en/productions.html` |
+  | Projekt | `dem-schweigen-so-nah.html` | `fr/dem-schweigen-so-nah.html` | `en/dem-schweigen-so-nah.html` |
+  | Über uns | `ueber-uns.html` | `fr/a-propos.html` | `en/about.html` |
+ In `fr/` und `en/` sind alle Pfade absolut (`/css/…`, `/img/…`), sonst zeigen sie unter `/fr/` bzw. `/en/` ins Leere.
+- **Jede inhaltliche Änderung an einer deutschen Seite auch in ihrer französischen und englischen Fassung nachziehen** (übersetzt). `tests/fr.test.mjs` prüft je Seite, dass IDs, Bilder, Links, Umschalter und `hreflang` übereinstimmen.
 - Texte, die `main.js` und `news.js` selbst schreiben (Status, Zahlenformat, „Kopiert“, „Ältere News“ …), stehen dort in einem kleinen Wörterbuch je Sprache; die Sprache kommt aus `<html lang>`.
-- Sprachumschalter `.lang` (DE | FR | EN) oben rechts (reine Links, nichts wird gespeichert, daher kein Eintrag in der Datenschutzerklärung nötig). Beim Wechsel nimmt `main.js` den aktuellen Abschnitt als Anker mit.
+- Sprachumschalter `.lang` (DE | FR | EN) oben rechts (reine Links, nichts wird gespeichert, daher kein Eintrag in der Datenschutzerklärung nötig). Er führt zur gleichen Seite in der anderen Sprache; `main.js` nimmt den aktuellen Abschnitt als Anker mit.
 - Meldungen: `/en/` zeigt die (im CMS verpflichtenden) englischen Felder, `/fr/` die optionalen Felder `titel_fr`, `text_fr`, `bild_text_fr`. Fehlt eine Fassung, erscheint die deutsche (mit `lang="de"`).
 - Englisch: britische Schreibweise, Beträge als „€8,500“. Französische Typografie: geschütztes Leerzeichen vor `: ; ? !`, innerhalb `« »`, als Tausendertrenner und vor `€`.
 - Bewusst deutsch geblieben: Filmtitel „Dem Schweigen so nah“ (mit `lang="de"`), Verwendungszweck der Überweisung, Stichwort „Freiwillige Spende“, Datenschutzerklärung und `impressum.html` (die Impressum-Dialoge auf `/fr/` und `/en/` sind Übersetzungen, maßgeblich ist die deutsche Fassung).
@@ -88,7 +107,7 @@ Secret im Repo: `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit).
 Notfall ohne GitHub: erst `node scripts/build-content.mjs`, dann `npx wrangler pages deploy public --project-name ffd-production-website --branch main`
 Vorschau eines Branches (ohne live zu gehen): dasselbe mit `--branch <name>`, ergibt eine eigene Vorschau-URL.
 
-**Suchmaschinen:** Solange die Seite nur unter pages.dev läuft, ist sie auf `noindex` gestellt (Meta-Tag in `index.html`, `impressum.html`, `datenschutz.html` und `X-Robots-Tag` in `public/_headers`). Beim Umzug auf die eigene Domain alle Stellen entfernen (auch in `fr/index.html` und `en/index.html`), in `public/robots.txt` die Sitemap eintragen und die `hreflang`-Links in allen Startseiten auf absolute URLs umstellen.
+**Suchmaschinen:** Solange die Seite nur unter pages.dev läuft, ist sie auf `noindex` gestellt (Meta-Tag in `index.html`, `impressum.html`, `datenschutz.html` und `X-Robots-Tag` in `public/_headers`). Beim Umzug auf die eigene Domain alle Stellen entfernen (auch in allen Seiten unter `fr/` und `en/` und den Unterseiten), in `public/robots.txt` die Sitemap eintragen und die `hreflang`-Links in allen Seiten auf absolute URLs umstellen.
 
 ## Regeln
 

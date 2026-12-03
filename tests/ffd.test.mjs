@@ -7,8 +7,9 @@ let srv;
 before(async () => { srv = await startServer(); });
 after(async () => { await srv.close(); });
 
-async function withPage(fn, opts) {
-  const { page, browser } = await openPage(srv.url + '/', opts);
+// Seit der Aufteilung: Filmografie auf /produktionen.html, Geschichte auf /, Gründer auf /ueber-uns.html
+async function withPage(fn, opts, path = '/produktionen.html') {
+  const { page, browser } = await openPage(srv.url + path, opts);
   try { await fn(page); } finally { await browser.close(); }
 }
 
@@ -62,7 +63,7 @@ test('geschichte', async () => {
     assert.match(t, /Anfangsbuchstaben von Farouk El-Khalilis Geschwistern/);
     assert.doesNotMatch(t, /liefert Farouk/);
     assert.equal(await page.locator('#geschichte img').count(), 0, 'kein Porträt in Geschichte');
-  });
+  }, {}, '/');
 });
 
 test('gruender', async () => {
@@ -76,5 +77,5 @@ test('gruender', async () => {
     assert.match(t, /Ich komme vom Schauspiel\./);
     assert.doesNotMatch(t, /liefert Farouk/);
     assert.match(t, /Ronny Wunderlich/);
-  });
+  }, {}, '/ueber-uns.html');
 });

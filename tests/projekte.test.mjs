@@ -14,13 +14,14 @@ const OLD = execSync('git show main:public/js/main.js', { cwd: new URL('..', imp
 const pick = (k) => OLD.match(new RegExp(`const BANK=\\{[^}]*${k}:'([^']+)'`))[1];
 const BANK = { name: pick('name'), iban: pick('iban'), ref: pick('ref') };
 
+const P = '/dem-schweigen-so-nah.html';   // seit der Aufteilung: Projekt + Unterstützen auf eigener Seite
 const cf = (o = {}) => ({ status: 'vorproduktion', ziel: 7500, gesammelt: 0, unterstuetzende: 0, stand: '2026-11-15', ...o });
 
 async function withCf(fixture, fn, opts = {}) {
   const browser = await chromium.launch({ channel: 'chrome', headless: true });
   const page = await (await browser.newContext({ viewport: { width: opts.width || 1440, height: 900 } })).newPage();
   await page.route('**/data/crowdfunding.json', (r) => r.fulfill({ status: 200, contentType: 'application/json', body: JSON.stringify(fixture) }));
-  try { await page.goto(srv.url + '/', { waitUntil: 'load' }); await fn(page); } finally { await browser.close(); }
+  try { await page.goto(srv.url + P, { waitUntil: 'load' }); await fn(page); } finally { await browser.close(); }
 }
 
 test('status line', async () => {
@@ -86,7 +87,7 @@ test('dialog closes on backdrop click and restarts scrolling', async () => {
 });
 
 test('hotline and texts', async () => {
-  const o = await openPage(srv.url + '/');
+  const o = await openPage(srv.url + P);
   try {
     // „Spende“ nur in Farouks Text zu Stufen und Überweisungshinweis (17.11.2026), sonst überall „Unterstützen“
     await o.page.evaluate(() => { document.querySelectorAll('.tiers .is-free, .support-note').forEach((e) => e.remove()); });
@@ -104,7 +105,7 @@ test('hotline and texts', async () => {
 });
 
 test('no-JS bank', async () => {
-  const o = await openPage(srv.url + '/', { js: false });
+  const o = await openPage(srv.url + P, { js: false });
   try {
     await o.page.evaluate(() => { document.querySelectorAll('.tiers .is-free, .support-note').forEach((e) => e.remove()); });
     const t = await o.page.$eval('#projekte', (e) => e.innerText);
@@ -124,7 +125,7 @@ test('Ziel steht auch im Aufruftext und folgt den CMS-Daten', async () => {
 
 test('Fallback-Ziel im HTML ist 8.500 €', async () => {
   const { openPage: op } = await import('./helpers.mjs');
-  const { page, browser } = await op(srv.url + '/', { js: false });
+  const { page, browser } = await op(srv.url + P, { js: false });
   try {
     assert.equal(await page.$eval('#cf-goal', (e) => e.textContent.trim()), '8.500 €');
     assert.equal(await page.$eval('#cf-goal-text', (e) => e.textContent.trim()), '8.500 Euro');
@@ -155,19 +156,14 @@ test('Projektdaten: Drehbuch, neue Handlung, BKA-Quelle', async () => {
   });
 });
 
-test('Startbild: Hinweis auf den Film, Knopf öffnet den Dialog', async () => {
-  await withCf(cf(), async (page) => {
-    assert.match(await page.$eval('#intro', (e) => e.textContent), /Dem Schweigen so nah/);
-    await page.click('#intro [data-open="bank"]');
-    await page.waitForSelector('#dlg-bank[open]');
-  });
-});
-
-test('Startbild ohne JS: Knopf führt zum Abschnitt Unterstützen', async () => {
-  const { page, browser } = await openPage(srv.url + '/', { js: false });
+test('Startbild: Hinweis auf den Film, Knopf führt zum Unterstützen-Abschnitt der Projektseite', async () => {
+  const { page, browser } = await openPage(srv.url + '/', { reducedMotion: true });
   try {
-    assert.equal(await page.$eval('#intro [data-open="bank"]', (e) => e.getAttribute('href')), '#unterstuetzen');
-    assert.ok(await page.$('#unterstuetzen'));
+    assert.match(await page.$eval('#intro', (e) => e.textContent), /Dem Schweigen so nah/);
+    assert.equal(await page.$eval('#intro .btn', (e) => e.getAttribute('href')), P + '#unterstuetzen');
+    await Promise.all([page.waitForURL(/dem-schweigen-so-nah\.html#unterstuetzen$/), page.click('#intro .btn')]);
+    // Abschnitt steht weit unten auf der Seite: es reicht, dass er im Blick ist (ganz nach oben kann er nicht rücken)
+    await page.waitForFunction(() => { const r = document.getElementById('unterstuetzen').getBoundingClientRect(); return scrollY > 0 && r.top < innerHeight / 2 && r.bottom > 0; });
   } finally { await browser.close(); }
 });
 
