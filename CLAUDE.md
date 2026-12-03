@@ -28,7 +28,7 @@ scripts/build-content.mjs      content/ → public/data/ (prüft Pflichtfelder, 
 .pages.yml                     Eingabemasken für Pages CMS
 ```
 
-Abschnitts-IDs in `index.html` (Reihenfolge): `intro`, `news`, `projekte`, `abgeschlossen`, `vita-ffd`, `geschichte`, `gruender`, `vita`, `kontakt`. Jeder Abschnitt hat unten einen Pfeil zum nächsten (der letzte führt nach oben zu `#intro`). Alte Anker (`#projekt`, `#aktuelles`, `#filme`, `#ueber`) werden auf die neuen umgeleitet.
+Abschnitts-IDs in `index.html` und `fr/index.html` (Reihenfolge): `intro`, `news`, `projekte`, `abgeschlossen`, `vita-ffd`, `geschichte`, `gruender`, `vita`, `kontakt`. Jeder Abschnitt hat unten einen Pfeil zum nächsten (der letzte führt nach oben zu `#intro`). Alte Anker (`#projekt`, `#aktuelles`, `#filme`, `#ueber`) werden auf die neuen umgeleitet.
 
 ## Tests
 
@@ -54,11 +54,19 @@ Das Impressum ist ein Dialog auf der Startseite und lässt sich direkt über `in
 
 **Doppelt gepflegte Stellen (immer beide ändern):**
 - Impressum: Dialog `#dlg-imp` in `index.html` und `impressum.html` (ein Test vergleicht die Absätze).
-- Kontodaten: `BANK` in `js/main.js` und der `<noscript>`-Block in `#projekte` in `index.html`.
+- Kontodaten: `BANK` in `js/main.js` und der `<noscript>`-Block in `#projekte` in `index.html` und `fr/index.html`.
+- Alle Inhalte der Startseite: `index.html` und `fr/index.html` (siehe „Sprachen“).
 
-## Zweisprachigkeit (derzeit ausgesetzt)
+## Sprachen: Deutsch und Französisch
 
-Derzeit ausgesetzt (Relaunch: nur Deutsch, EN-Entscheidung offen). Es gibt keinen Sprachumschalter und kein `EN`-Wörterbuch in `main.js`; Texte stehen nur auf Deutsch im HTML. Fällt die Entscheidung für Englisch, muss die Umschaltung neu geplant werden. Kommt ein Umschalter mit gespeicherter Sprachwahl zurück, braucht die Datenschutzerklärung dafür wieder einen Abschnitt.
+- Deutsch: `public/index.html` (unter `/`), Französisch: `public/fr/index.html` (unter `/fr/`). Zwei getrennte, von Hand gepflegte HTML-Dateien mit **identischem Aufbau** (gleiche IDs, Bilder, Links). In `fr/index.html` sind alle Pfade absolut (`/css/…`, `/img/…`), sonst zeigen sie unter `/fr/` ins Leere.
+- **Jede inhaltliche Änderung an `index.html` auch in `fr/index.html` nachziehen** (übersetzt). `tests/fr.test.mjs` prüft, dass IDs, Bilder und Links in beiden Dateien übereinstimmen.
+- Texte, die `main.js` und `news.js` selbst schreiben (Status, Zahlenformat, „Kopiert“, „Ältere News“ …), stehen dort in einem kleinen Wörterbuch je Sprache; die Sprache kommt aus `<html lang>`.
+- Sprachumschalter `.lang` oben rechts (reine Links, nichts wird gespeichert, daher kein Eintrag in der Datenschutzerklärung nötig). Beim Wechsel nimmt `main.js` den aktuellen Abschnitt als Anker mit.
+- Meldungen: im CMS optionale Felder `titel_fr`, `text_fr`, `bild_text_fr`. Sind sie leer, zeigt `/fr/` die deutsche Fassung (mit `lang="de"`). Die englischen Felder bleiben Pflicht im CMS, werden aber derzeit nirgends angezeigt.
+- Französische Typografie: geschütztes Leerzeichen vor `: ; ? !`, innerhalb `« »`, als Tausendertrenner und vor `€`.
+- Bewusst deutsch geblieben: Filmtitel „Dem Schweigen so nah“ (mit `lang="de"`), Verwendungszweck der Überweisung, Stichwort „Freiwillige Spende“, Datenschutzerklärung und `impressum.html` (der Impressum-Dialog auf `/fr/` ist eine Übersetzung, maßgeblich ist die deutsche Fassung).
+- Englisch gibt es nicht. Eine dritte Sprache käme analog als `public/en/index.html`.
 
 ## Lokal ansehen
 
@@ -81,7 +89,7 @@ Secret im Repo: `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit).
 Notfall ohne GitHub: erst `node scripts/build-content.mjs`, dann `npx wrangler pages deploy public --project-name ffd-production-website --branch main`
 Vorschau eines Branches (ohne live zu gehen): dasselbe mit `--branch <name>`, ergibt eine eigene Vorschau-URL.
 
-**Suchmaschinen:** Solange die Seite nur unter pages.dev läuft, ist sie auf `noindex` gestellt (Meta-Tag in `index.html`, `impressum.html`, `datenschutz.html` und `X-Robots-Tag` in `public/_headers`). Beim Umzug auf die eigene Domain alle vier Stellen entfernen und in `public/robots.txt` die Sitemap eintragen.
+**Suchmaschinen:** Solange die Seite nur unter pages.dev läuft, ist sie auf `noindex` gestellt (Meta-Tag in `index.html`, `impressum.html`, `datenschutz.html` und `X-Robots-Tag` in `public/_headers`). Beim Umzug auf die eigene Domain alle Stellen entfernen (auch in `fr/index.html`), in `public/robots.txt` die Sitemap eintragen und die `hreflang`-Links in beiden Startseiten auf absolute URLs umstellen.
 
 ## Regeln
 
@@ -104,4 +112,4 @@ Abweichungen der Skills von unserem Stack:
 - Lenis 1.1.14 kennt die Option `anchors` aus dem Skill-Beispiel nicht. Ankerlinks laufen bei uns über `lenis.scrollTo()` in `main.js`.
 - Tailwind-, React- und Motion-Beispiele (`better-*`, `animate`) gelten sinngemäß für unser reines CSS in `public/css/style.css`; Farben und Abstände über die Variablen in `:root`.
 - `critique-brand-consistency` erwartet `mood.md`, `voice.md` und `tokens.md`. Solange es die nicht gibt, prüft der Skill nur gegen `style.css`.
-- Texte derzeit nur Deutsch (siehe „Zweisprachigkeit“).
+- Texte auf Deutsch und Französisch (siehe „Sprachen“).

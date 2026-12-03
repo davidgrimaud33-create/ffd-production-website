@@ -33,11 +33,13 @@ for (const f of existsSync(dir) ? readdirSync(dir).filter(f => f.endsWith('.json
     projekt: PROJEKTE.includes(d.projekt) ? d.projekt : 'ffd',
     de: { titel: str(d.titel_de), text: str(d.text_de), bild_text: str(d.bild_text_de) },
     en: { titel: str(d.titel_en), text: str(d.text_en), bild_text: str(d.bild_text_en) },
+    fr: { titel: str(d.titel_fr), text: str(d.text_fr), bild_text: str(d.bild_text_fr) },
     bild: preferJpg(safeImg(d.bild)),
     link: safeLink(d.link),
   };
   if (!isDate(item.datum) || !item.de.titel || !item.de.text) { warn(f, 'Datum, deutscher Titel oder Text fehlt, übersprungen'); continue }
   if (!item.en.titel || !item.en.text) warn(f, 'englische Fassung fehlt, es wird Deutsch angezeigt');
+  if (!item.fr.titel || !item.fr.text) warn(f, 'französische Fassung fehlt, auf /fr/ wird Deutsch angezeigt');
   if (str(d.bild) && !item.bild) warn(f, `Bildpfad „${d.bild}“ ungültig, Bild weggelassen`);
   news.push(item);
 }

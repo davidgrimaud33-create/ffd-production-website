@@ -4,6 +4,16 @@
    Regeln: Inhalte nie per CSS/JS vorab verstecken, Animationen nur mit gsap.from; bei reduzierter Bewegung kein Lenis. */
 (()=>{
 'use strict';
+/* Sprache der Seite (de = /index.html, fr = /fr/index.html). Texte, die das Skript selbst schreibt, stehen in T. */
+const LANG=document.documentElement.lang==='fr'?'fr':'de';
+const T={
+  de:{loc:'de-DE',status:{vorproduktion:'In Vorproduktion',crowdfunding:'Crowdfunding läuft',dreh:'In Dreharbeiten',post:'In Postproduktion',fertig:'Finanzierung abgeschlossen'},
+      euro:' Euro',reached:(a,b)=>a+' € von '+b+' € erreicht',pct:p=>p+' % des Finanzierungsziels erreicht',backers:n=>n+' Unterstützer:innen',
+      stand:(d,m,y)=>'Stand '+d+'.'+m+'.'+y,qrErr:'QR-Code konnte nicht geladen werden.',copied:'Kopiert'},
+  fr:{loc:'fr-FR',status:{vorproduktion:'En préproduction',crowdfunding:'Financement participatif en cours',dreh:'En tournage',post:'En postproduction',fertig:'Financement bouclé'},
+      euro:' euros',reached:(a,b)=>a+' € collectés sur '+b+' €',pct:p=>p+' % de l’objectif atteint',backers:n=>n+' contributeur·rices',
+      stand:(d,m,y)=>'au '+d+'/'+m+'/'+y,qrErr:'Le code QR n’a pas pu être chargé.',copied:'Copié'},
+}[LANG];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hasGsap=!!(window.gsap&&window.ScrollTrigger);
 if(hasGsap) gsap.registerPlugin(ScrollTrigger);
@@ -45,6 +55,12 @@ document.addEventListener('click',e=>{
   scrollToId(id);
   history.replaceState(null,'','#'+id);
 });
+
+/* Sprachumschalter: aktuellen Abschnitt mitnehmen (beide Sprachfassungen haben dieselben IDs) */
+document.querySelectorAll('.lang a').forEach(a=>a.addEventListener('click',()=>{
+  const cur=document.querySelector('.dots a[aria-current="true"]'), h=cur?cur.getAttribute('href'):location.hash;
+  if(h&&h.length>1) a.href=a.getAttribute('href').split('#')[0]+h;
+}));
 
 /* Alte Adressen (bereits geteilte Links) auf die neuen Abschnitte umbiegen */
 const ALIAS={projekt:'projekte',aktuelles:'news',filme:'abgeschlossen',ueber:'geschichte'};
@@ -97,21 +113,21 @@ if(menu&&menuBtn&&menu.showModal){
   matchMedia('(min-width:761px)').addEventListener('change',e=>{ if(e.matches) closeMenu() });
 }
 /* Finanzierung: Zahlen aus data/crowdfunding.json (gepflegt über Pages CMS). Ohne Daten bleibt der statische Text stehen. */
-const fmt=n=>Math.round(n).toLocaleString('de-DE');
-const CF_STATUS={vorproduktion:'In Vorproduktion',crowdfunding:'Crowdfunding läuft',dreh:'In Dreharbeiten',post:'In Postproduktion',fertig:'Finanzierung abgeschlossen'};
-fetch('data/crowdfunding.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(cf=>{
+const fmt=n=>Math.round(n).toLocaleString(T.loc);
+const CF_STATUS=T.status;
+fetch('/data/crowdfunding.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(cf=>{
   if(!cf||!(cf.ziel>0)) return;
   const st=document.getElementById('cf-status'), goal=document.getElementById('cf-goal'), bar=document.querySelector('.cf-bar'), txt=document.getElementById('cf-text');
   if(st&&CF_STATUS[cf.status]) st.textContent=CF_STATUS[cf.status];
   if(goal) goal.textContent=fmt(cf.ziel)+' €';
-  const goalTxt=document.getElementById('cf-goal-text'); if(goalTxt) goalTxt.textContent=fmt(cf.ziel)+' Euro';
+  const goalTxt=document.getElementById('cf-goal-text'); if(goalTxt) goalTxt.textContent=fmt(cf.ziel)+T.euro;
   if(bar&&txt&&cf.gesammelt>0){
     const pct=Math.min(100,cf.gesammelt/cf.ziel*100);
     bar.hidden=false; txt.hidden=false;
-    bar.setAttribute('aria-label',Math.round(pct)+' % des Finanzierungsziels erreicht');
-    const parts=[fmt(cf.gesammelt)+' € von '+fmt(cf.ziel)+' € erreicht'];
-    if(cf.unterstuetzende>0) parts.push(fmt(cf.unterstuetzende)+' Unterstützer:innen');
-    if(cf.stand){ const [y,m,d]=cf.stand.split('-'); parts.push('Stand '+d+'.'+m+'.'+y) }
+    bar.setAttribute('aria-label',T.pct(Math.round(pct)));
+    const parts=[T.reached(fmt(cf.gesammelt),fmt(cf.ziel))];
+    if(cf.unterstuetzende>0) parts.push(T.backers(fmt(cf.unterstuetzende)));
+    if(cf.stand){ const [y,m,d]=cf.stand.split('-'); parts.push(T.stand(d,m,y)) }
     txt.textContent=parts.join(' · ');
     const fill=bar.firstElementChild;
     if(hasGsap&&!reduce&&fill){ fill.style.setProperty('--p',pct+'%'); gsap.from(fill,{width:0,duration:1.2,ease:'power2.out',scrollTrigger:{trigger:bar,start:'top 90%',once:true}}) }
@@ -121,7 +137,7 @@ fetch('data/crowdfunding.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).c
 });
 
 /* Unterstützen-Dialog: Kontodaten, GiroCode (EPC-QR), Kopieren-Knöpfe */
-const BANK={name:'FFD Production Film',iban:'DE14 1001 1001 2849 3506 03',bic:'',ref:'Unterstützung Produktion Dem Schweigen so nah'}; // Auch im <noscript>-Block in index.html ändern.
+const BANK={name:'FFD Production Film',iban:'DE14 1001 1001 2849 3506 03',bic:'',ref:'Unterstützung Produktion Dem Schweigen so nah'}; // Auch im <noscript>-Block in index.html und fr/index.html ändern. Verwendungszweck bewusst in beiden Sprachen Deutsch (Buchhaltung).
 /* Gemeinsames Dialog-Muster: Lenis anhalten/fortsetzen, Klick auf den Hintergrund und [data-close] schließen (Esc nativ) */
 const bindDialog=d=>{
   d.addEventListener('close',()=>window.FFD.lenis?.start());
@@ -139,7 +155,7 @@ if(dB&&dB.showModal){
     if(window.qrcode){
       if(qrcode.stringToBytesFuncs&&qrcode.stringToBytesFuncs['UTF-8']) qrcode.stringToBytes=qrcode.stringToBytesFuncs['UTF-8'];
       const q=qrcode(0,'M'); q.addData(epc); q.make(); box.innerHTML=q.createSvgTag({cellSize:4,margin:0,scalable:true});
-    } else box.textContent='QR-Code konnte nicht geladen werden.';
+    } else box.textContent=T.qrErr;
   };
   bindDialog(dB);
   /* Auch Links (Startbild): ohne JS springen sie zum Abschnitt „Unterstützen“, mit JS öffnet der Dialog. */
@@ -149,7 +165,7 @@ if(dB&&dB.showModal){
   dB.querySelectorAll('.copy').forEach(b=>b.addEventListener('click',()=>{
     const el=$(b.dataset.copy), lbl=b.textContent;
     const sel=()=>{ const r=document.createRange(); r.selectNodeContents(el); const s=getSelection(); s.removeAllRanges(); s.addRange(r) };
-    const done=()=>{ b.textContent='Kopiert'; b.classList.add('ok'); setTimeout(()=>{ b.textContent=lbl; b.classList.remove('ok') },1600) };
+    const done=()=>{ b.textContent=T.copied; b.classList.add('ok'); setTimeout(()=>{ b.textContent=lbl; b.classList.remove('ok') },1600) };
     try{ navigator.clipboard.writeText(el.textContent.trim()).then(done,sel) }catch(e){ sel() } }));
 }
 
