@@ -4,8 +4,8 @@
    Regeln: Inhalte nie per CSS/JS vorab verstecken, Animationen nur mit gsap.from; bei reduzierter Bewegung kein Lenis. */
 (()=>{
 'use strict';
-/* Sprache der Seite (de = /index.html, fr = /fr/index.html). Texte, die das Skript selbst schreibt, stehen in T. */
-const LANG=document.documentElement.lang==='fr'?'fr':'de';
+/* Sprache der Seite (de = /index.html, fr = /fr/index.html, en = /en/index.html). Texte, die das Skript selbst schreibt, stehen in T. */
+const LANG=['fr','en'].includes(document.documentElement.lang)?document.documentElement.lang:'de';
 const T={
   de:{loc:'de-DE',status:{vorproduktion:'In Vorproduktion',crowdfunding:'Crowdfunding läuft',dreh:'In Dreharbeiten',post:'In Postproduktion',fertig:'Finanzierung abgeschlossen'},
       euro:' Euro',reached:(a,b)=>a+' € von '+b+' € erreicht',pct:p=>p+' % des Finanzierungsziels erreicht',backers:n=>n+' Unterstützer:innen',
@@ -13,6 +13,9 @@ const T={
   fr:{loc:'fr-FR',status:{vorproduktion:'En préproduction',crowdfunding:'Financement participatif en cours',dreh:'En tournage',post:'En postproduction',fertig:'Financement bouclé'},
       euro:' euros',reached:(a,b)=>a+' € collectés sur '+b+' €',pct:p=>p+' % de l’objectif atteint',backers:n=>n+' contributeur·rices',
       stand:(d,m,y)=>'au '+d+'/'+m+'/'+y,qrErr:'Le code QR n’a pas pu être chargé.',copied:'Copié'},
+  en:{loc:'en-GB',status:{vorproduktion:'In pre-production',crowdfunding:'Crowdfunding in progress',dreh:'Filming',post:'In post-production',fertig:'Fully funded'},
+      euro:' euros',reached:(a,b)=>'€'+a+' of €'+b+' raised',pct:p=>p+'% of the funding goal reached',backers:n=>n+' backers',
+      stand:(d,m,y)=>'as of '+d+'/'+m+'/'+y,qrErr:'The QR code could not be loaded.',copied:'Copied'},
 }[LANG];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hasGsap=!!(window.gsap&&window.ScrollTrigger);
@@ -119,7 +122,7 @@ fetch('/data/crowdfunding.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).
   if(!cf||!(cf.ziel>0)) return;
   const st=document.getElementById('cf-status'), goal=document.getElementById('cf-goal'), bar=document.querySelector('.cf-bar'), txt=document.getElementById('cf-text');
   if(st&&CF_STATUS[cf.status]) st.textContent=CF_STATUS[cf.status];
-  if(goal) goal.textContent=fmt(cf.ziel)+' €';
+  if(goal) goal.textContent=LANG==='en'?'€'+fmt(cf.ziel):fmt(cf.ziel)+' €';
   const goalTxt=document.getElementById('cf-goal-text'); if(goalTxt) goalTxt.textContent=fmt(cf.ziel)+T.euro;
   if(bar&&txt&&cf.gesammelt>0){
     const pct=Math.min(100,cf.gesammelt/cf.ziel*100);
