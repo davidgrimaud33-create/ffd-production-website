@@ -60,7 +60,7 @@ Jede Speicherung ist ein Commit auf `main` und geht über die GitHub Action auto
 
 **Keine externen Ressourcen einbinden** (kein Google Fonts, kein CDN, keine eingebetteten Videos, kein Tracking). Die Datenschutzerklärung sagt ausdrücklich, dass beim Aufruf keine Daten an Dritte gehen. Wer etwas Externes hinzufügt, muss `datenschutz.html` mit anpassen.
 
-Das Impressum ist ein Dialog auf der Startseite und lässt sich direkt über `index.html#impressum` öffnen. Der Footer-Link zeigt auf `impressum.html`; mit JavaScript öffnet sich stattdessen der Dialog. Auf den Unterseiten gibt es keinen Dialog: Der Footer-Link führt dort auf `impressum.html` (DE) bzw. `/fr/#impressum` und `/en/#impressum`.
+Das Impressum ist ein Dialog auf der Startseite und lässt sich direkt über `index.html#impressum` öffnen. Der Footer-Link zeigt auf `impressum.html`; mit JavaScript öffnet sich stattdessen der Dialog. Auf den Unterseiten gibt es keinen Dialog: Der Footer-Link führt dort zur Startseite der jeweiligen Sprache mit `#impressum` (`/#impressum`, `/fr/#impressum`, `/en/#impressum`), wo sich der Dialog öffnet.
 
 **Doppelt gepflegte Stellen (immer beide ändern):**
 - Impressum: Dialog `#dlg-imp` in `index.html` und `impressum.html` (ein Test vergleicht die Absätze).
