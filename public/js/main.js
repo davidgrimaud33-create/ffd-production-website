@@ -9,13 +9,13 @@ const LANG=['fr','en'].includes(document.documentElement.lang)?document.document
 const T={
   de:{loc:'de-DE',status:{vorproduktion:'In Vorproduktion',crowdfunding:'Crowdfunding läuft',dreh:'In Dreharbeiten',post:'In Postproduktion',fertig:'Finanzierung abgeschlossen'},
       euro:' Euro',reached:(a,b)=>a+' € von '+b+' € erreicht',pct:p=>p+' % des Finanzierungsziels erreicht',backers:n=>n+' Unterstützer:innen',
-      stand:(d,m,y)=>'Stand '+d+'.'+m+'.'+y,qrErr:'QR-Code konnte nicht geladen werden.',copied:'Kopiert'},
+      stand:(d,m,y)=>'Stand '+d+'.'+m+'.'+y,low:(a,st)=>'Bereits '+a+' € gesammelt'+(st?' ('+st+')':'')+'. Danke an alle, die schon dabei sind!',qrErr:'QR-Code konnte nicht geladen werden.',copied:'Kopiert'},
   fr:{loc:'fr-FR',status:{vorproduktion:'En préproduction',crowdfunding:'Financement participatif en cours',dreh:'En tournage',post:'En postproduction',fertig:'Financement bouclé'},
       euro:' euros',reached:(a,b)=>a+' € collectés sur '+b+' €',pct:p=>p+' % de l’objectif atteint',backers:n=>n+' contributeur·rices',
-      stand:(d,m,y)=>'au '+d+'/'+m+'/'+y,qrErr:'Le code QR n’a pas pu être chargé.',copied:'Copié'},
+      stand:(d,m,y)=>'au '+d+'/'+m+'/'+y,low:(a,st)=>'Déjà '+a+'\u00a0€ collectés'+(st?' ('+st+')':'')+'. Merci à toutes celles et ceux qui nous soutiennent déjà\u00a0!',qrErr:'Le code QR n’a pas pu être chargé.',copied:'Copié'},
   en:{loc:'en-GB',status:{vorproduktion:'In pre-production',crowdfunding:'Crowdfunding in progress',dreh:'Filming',post:'In post-production',fertig:'Fully funded'},
       euro:' euros',reached:(a,b)=>'€'+a+' of €'+b+' raised',pct:p=>p+'% of the funding goal reached',backers:n=>n+' backers',
-      stand:(d,m,y)=>'as of '+d+'/'+m+'/'+y,qrErr:'The QR code could not be loaded.',copied:'Copied'},
+      stand:(d,m,y)=>'as of '+d+'/'+m+'/'+y,low:(a,st)=>'€'+a+' raised so far'+(st?' ('+st+')':'')+'. Thank you to everyone who is already on board!',qrErr:'The QR code could not be loaded.',copied:'Copied'},
 }[LANG];
 const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const hasGsap=!!(window.gsap&&window.ScrollTrigger);
@@ -116,7 +116,9 @@ if(menu&&menuBtn&&menu.showModal){
   matchMedia('(min-width:761px)').addEventListener('change',e=>{ if(e.matches) closeMenu() });
 }
 /* Finanzierung: Zahlen aus data/crowdfunding.json (gepflegt über Pages CMS). Ohne Daten bleibt der statische Text stehen. */
-const fmt=n=>Math.round(n).toLocaleString(T.loc);
+/* Beträge: ganze Euro ohne Nachkommastellen, sonst mit Cent (34,16) */
+const fmt=n=>Number.isInteger(n)?n.toLocaleString(T.loc):n.toLocaleString(T.loc,{minimumFractionDigits:2,maximumFractionDigits:2});
+const BAR_FROM=10;   // Prozent: darunter nur Dankessatz ohne Balken (Farouk, 04.12.2026)
 const CF_STATUS=T.status;
 fetch('/data/crowdfunding.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).catch(()=>null).then(cf=>{
   if(!cf||!(cf.ziel>0)) return;
@@ -126,15 +128,20 @@ fetch('/data/crowdfunding.json',{cache:'no-cache'}).then(r=>r.ok?r.json():null).
   const goalTxt=document.getElementById('cf-goal-text'); if(goalTxt) goalTxt.textContent=fmt(cf.ziel)+T.euro;
   if(bar&&txt&&cf.gesammelt>0){
     const pct=Math.min(100,cf.gesammelt/cf.ziel*100);
-    bar.hidden=false; txt.hidden=false;
-    bar.setAttribute('aria-label',T.pct(Math.round(pct)));
-    const parts=[T.reached(fmt(cf.gesammelt),fmt(cf.ziel))];
-    if(cf.unterstuetzende>0) parts.push(T.backers(fmt(cf.unterstuetzende)));
-    if(cf.stand){ const [y,m,d]=cf.stand.split('-'); parts.push(T.stand(d,m,y)) }
-    txt.textContent=parts.join(' · ');
-    const fill=bar.firstElementChild;
-    if(hasGsap&&!reduce&&fill){ fill.style.setProperty('--p',pct+'%'); gsap.from(fill,{width:0,duration:1.2,ease:'power2.out',scrollTrigger:{trigger:bar,start:'top 90%',once:true}}) }
-    else if(fill) fill.style.setProperty('--p',pct+'%');
+    let st=''; if(cf.stand){ const [y,m,d]=cf.stand.split('-'); st=T.stand(d,m,y) }
+    txt.hidden=false;
+    if(pct<BAR_FROM){ txt.textContent=T.low(fmt(cf.gesammelt),st) }   // kleiner Stand: kein entmutigender Balken
+    else {
+      bar.hidden=false;
+      bar.setAttribute('aria-label',T.pct(Math.round(pct)));
+      const parts=[T.reached(fmt(cf.gesammelt),fmt(cf.ziel))];
+      if(cf.unterstuetzende>0) parts.push(T.backers(fmt(cf.unterstuetzende)));
+      if(st) parts.push(st);
+      txt.textContent=parts.join(' · ');
+      const fill=bar.firstElementChild;
+      if(hasGsap&&!reduce&&fill){ fill.style.setProperty('--p',pct+'%'); gsap.from(fill,{width:0,duration:1.2,ease:'power2.out',scrollTrigger:{trigger:bar,start:'top 90%',once:true}}) }
+      else if(fill) fill.style.setProperty('--p',pct+'%');
+    }
   }
   hasGsap&&ScrollTrigger.refresh();
 });

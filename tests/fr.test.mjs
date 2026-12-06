@@ -76,7 +76,7 @@ test('en: englische Texte, News und Finanzierung', async () => {
     assert.match(text, /Older news/);
     assert.equal(await page.locator('.nw[lang="de"]').count(), 0, 'alle Meldungen haben eine englische Fassung');
     assert.match(await page.locator('#cf-status').textContent(), /pre-production|Crowdfunding|Filming|post-production|funded/i);
-    assert.equal(await page.locator('#cf-goal').textContent(), '€8,500');
+    assert.equal(await page.locator('#cf-goal').textContent(), '€10,000');
     for (const de of ['Projekt unterstützen', 'Ältere News', 'Kopieren', 'Schließen', 'Soutenir', 'Fermer']) assert.ok(!text.includes(de), de);
     assert.equal(await page.locator('.lang a').count(), 3);
     assert.deepEqual(external, []);
