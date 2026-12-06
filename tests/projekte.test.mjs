@@ -45,6 +45,16 @@ test('progress bar', async () => {
   });
 });
 
+// Farouk, 04.12.2026: bei kleinem Stand kein Balken, nur Dankessatz; Beträge mit Cent
+test('kleiner Stand unter 10 %: Dankessatz mit Cent, kein Balken', async () => {
+  await withCf(cf({ ziel: 10000, gesammelt: 34.16, stand: '2026-12-04' }), async (page) => {
+    await page.waitForFunction(() => !document.getElementById('cf-text').hidden);
+    assert.equal(await page.$eval('#cf-text', (e) => e.textContent), 'Bereits 34,16 € gesammelt (Stand 04.12.2026). Danke an alle, die schon dabei sind!');
+    assert.equal(await page.$eval('.cf-bar', (e) => e.hidden), true);
+    assert.equal(await page.$eval('#cf-goal', (e) => e.textContent.trim()), '10.000 €');
+  });
+});
+
 test('support dialog', async () => {
   await withCf(cf(), async (page) => {
     await page.click('[data-open="bank"]');
@@ -123,12 +133,12 @@ test('Ziel steht auch im Aufruftext und folgt den CMS-Daten', async () => {
   });
 });
 
-test('Fallback-Ziel im HTML ist 8.500 €', async () => {
+test('Fallback-Ziel im HTML ist 10.000 €', async () => {
   const { openPage: op } = await import('./helpers.mjs');
   const { page, browser } = await op(srv.url + P, { js: false });
   try {
-    assert.equal(await page.$eval('#cf-goal', (e) => e.textContent.trim()), '8.500 €');
-    assert.equal(await page.$eval('#cf-goal-text', (e) => e.textContent.trim()), '8.500 Euro');
+    assert.equal(await page.$eval('#cf-goal', (e) => e.textContent.trim()), '10.000 €');
+    assert.equal(await page.$eval('#cf-goal-text', (e) => e.textContent.trim()), '10.000 Euro');
   } finally { await browser.close(); }
 });
 
@@ -137,7 +147,9 @@ test('Dankeschön-Stufen und Hinweise im Abschnitt Unterstützen', async () => {
     const rows = await page.$$eval('#unterstuetzen .tiers tbody th', (e) => e.map((x) => x.textContent.trim()));
     assert.deepEqual(rows, ['Freier Betrag', '15 €', '30 €', '60 €', '100 €', '150 €', '250 €', '400 €', '1.000 €', '500 €', '1.000 €', '2.500 €', '5.000 €']);
     const t = await page.$eval('#unterstuetzen', (e) => e.textContent);
-    assert.match(t, /Februar 2027/);
+    assert.match(t, /Ende April bis Mai 2027 gedreht/);
+    assert.doesNotMatch(t, /Februar 2027/);
+    assert.match(t, /Set-Besuch im Zeitraum Ende April bis Mai 2027/);
     assert.match(t, /keine Spendenquittungen/);
     assert.match(t, /Rechnung/);
   });

@@ -49,12 +49,13 @@ console.log(`✓ ${news.length} Meldungen → public/data/news.json`);
 
 /* ---------- Crowdfunding ---------- */
 const num = v => (Number.isFinite(+v) && +v >= 0 ? Math.round(+v) : 0);
+const money = v => (Number.isFinite(+v) && +v >= 0 ? Math.round(+v * 100) / 100 : 0);   // Euro mit Cent
 let cf = {};
 try { cf = JSON.parse(readFileSync(join(root, 'content', 'crowdfunding.json'), 'utf8')) } catch (e) { warn('crowdfunding.json', 'nicht lesbar, Standardwerte') }
 const crowd = {
   status: STATUS.includes(cf.status) ? cf.status : 'vorproduktion',
-  ziel: num(cf.ziel) || 7500,
-  gesammelt: num(cf.gesammelt),
+  ziel: num(cf.ziel) || 10000,
+  gesammelt: money(cf.gesammelt),
   unterstuetzende: num(cf.unterstuetzende),
   stand: isDate(cf.stand) ? str(cf.stand).slice(0, 10) : '',
 };

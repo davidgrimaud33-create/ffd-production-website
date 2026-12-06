@@ -105,6 +105,6 @@ test('en: Projektseite mit Finanzierung', async () => {
   const { page, browser } = await openPage(srv.url + '/en/dem-schweigen-so-nah.html');
   try {
     await page.waitForFunction(() => /pre-production|Crowdfunding|Filming|post-production|funded/i.test(document.getElementById('cf-status').textContent));
-    assert.equal(await page.locator('#cf-goal').textContent(), '€8,500');
+    assert.equal(await page.locator('#cf-goal').textContent(), '€10,000');
   } finally { await browser.close(); }
 });
