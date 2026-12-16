@@ -3,3 +3,4 @@
 node_modules/
 public/data/
 tests/node_modules/
+.superpowers/
