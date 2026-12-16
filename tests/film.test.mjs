@@ -131,3 +131,20 @@ test('mobile ohne Überlauf', async () => {
     assert.deepEqual(body, []);
   });
 });
+
+// Moodbilder: webtauglich und keine Platzhalter mehr (Kopien des Plakats)
+import { readFileSync, statSync } from 'node:fs';
+const IMG = new URL('../public/img/', import.meta.url).pathname;
+const BILDER = ['fest-tisch', 'fest-anstossen', 'joerg-gezeigt', 'joerg-gespuert', 'thomas-gezeigt', 'thomas-gespuert', 'steffi', 'renee', 'tuer', 'treppe', 'fenster', 'flur'];
+test('Bilddateien webtauglich', async () => {
+  const plakat = readFileSync(IMG + 'plakat-dem-schweigen-so-nah.jpg');
+  await withPage({}, async ({ page }) => {
+    for (const n of BILDER) {
+      const f = `${IMG}film/${n}.jpg`;
+      assert.ok(statSync(f).size < 250000, `${n}.jpg zu groß (${statSync(f).size})`);
+      assert.ok(!readFileSync(f).equals(plakat), `${n}.jpg ist noch Platzhalter`);
+      const w = await page.evaluate(async (src) => { const i = new Image(); i.src = src; await i.decode(); return i.naturalWidth; }, `/img/film/${n}.jpg`);
+      assert.ok(w <= 1800, `${n}.jpg breiter als 1800 px`);
+    }
+  });
+});
