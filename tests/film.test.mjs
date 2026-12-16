@@ -240,6 +240,42 @@ test('Anker tuer', async () => {
     const top = await page.$eval('#tuer', (e) => e.getBoundingClientRect().top);
     assert.ok(Math.abs(top) < 120, `#tuer oben im Bild (${top})`);
     assert.equal(await page.$eval('#tuer .szene', (e) => getComputedStyle(e).opacity), '1');
-    assert.ok(await spalt(page) > 0.1, `nicht verschlossen: ${await spalt(page)}`);
+    assert.ok(await spalt(page) >= 0.4, `offen bei direktem Aufruf: ${await spalt(page)}`);
   }, P + '#tuer');
 });
+
+// Feinschliff nach der Gesamtprüfung
+const gepinnt = (page) => page.$$eval('.pin-spacer', (e) => e.length);
+
+test('bei genau 900 px kein Pin der gestapelten Tür', async () => {
+  await withPage({ width: 900, height: 700 }, async ({ page }) => {
+    await page.waitForTimeout(600);
+    assert.equal(await gepinnt(page), 0);
+  });
+});
+
+test('Pin folgt dem Drehen des Tablets', async () => {
+  await withPage({ width: 1180, height: 820 }, async ({ page }) => {
+    await page.waitForTimeout(600);
+    assert.equal(await gepinnt(page), 1, 'quer: Pin');
+    await page.setViewportSize({ width: 820, height: 1180 });
+    await page.waitForTimeout(800);
+    assert.equal(await gepinnt(page), 0, 'hochkant: kein Pin');
+    await page.setViewportSize({ width: 1180, height: 820 });
+    await page.waitForTimeout(800);
+    assert.equal(await gepinnt(page), 1, 'wieder quer: Pin');
+  });
+});
+
+for (const [w, h] of [[1280, 720], [1024, 640]]) {
+  test(`Tür-Station passt auf ${w}×${h}`, async () => {
+    await withPage({ width: w, height: h }, async ({ page }) => {
+      await page.waitForTimeout(600);
+      const y = await oben(page, '#tuer');
+      await scrollZu(page, y);
+      await page.waitForTimeout(600);
+      const unten = await page.evaluate(() => ['.tuer', '.szene footer'].map((s) => document.querySelector(s).getBoundingClientRect().bottom));
+      for (const b of unten) assert.ok(b <= h, `unten ${b} > ${h}`);
+    });
+  });
+}

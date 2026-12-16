@@ -51,16 +51,23 @@
     // Auf breiten Bildschirmen bleibt die Station dabei stehen (Pin), auf dem Handy nicht.
     var station = document.getElementById('tuer');
     var tuer = station && station.querySelector('.tuer');
-    if (tuer) {
-      var breit = window.matchMedia('(min-width: 900px)').matches;
-      var pinLaenge = breit ? 1.2 : 0;
-      if (breit) ST.create({ trigger: station, start: 'top top', end: function () { return '+=' + window.innerHeight * pinLaenge; }, pin: true, anticipatePin: 1 });
-      gsap.fromTo(tuer, { '--zu': '96%' }, {
-        '--zu': '50%', ease: 'none',
-        scrollTrigger: {
-          trigger: station, start: 'top 70%', scrub: 1, invalidateOnRefresh: true,
-          end: function () { return '+=' + window.innerHeight * (0.7 + pinLaenge); }
-        }
+    if (tuer && location.hash === '#tuer') {
+      // Direkt zur Tür gesprungen: dann steht sie schon offen, statt verschlossen neben der Szene zu stehen
+      gsap.set(tuer, { '--zu': '50%' });
+    } else if (tuer) {
+      // gsap.matchMedia baut Pin und Tür neu auf, wenn sich die Breite ändert (z. B. Tablet drehen).
+      // Grenze passend zu film.css: bis 900 px ist die Station gestapelt und wird nicht gepinnt.
+      var mm = gsap.matchMedia();
+      mm.add({ breit: '(min-width: 901px)', schmal: '(max-width: 900px)' }, function (ctx) {
+        var pinLaenge = ctx.conditions.breit ? 1.2 : 0;
+        if (pinLaenge) ST.create({ trigger: station, start: 'top top', end: function () { return '+=' + window.innerHeight * pinLaenge; }, pin: true, anticipatePin: 1 });
+        gsap.fromTo(tuer, { '--zu': '96%' }, {
+          '--zu': '50%', ease: 'none',
+          scrollTrigger: {
+            trigger: station, start: 'top 70%', scrub: 1, invalidateOnRefresh: true,
+            end: function () { return '+=' + window.innerHeight * (0.7 + pinLaenge); }
+          }
+        });
       });
     }
 

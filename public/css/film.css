@@ -207,3 +207,11 @@ html.js .figur.is-gespuert .figur__gespuert { opacity: 1; pointer-events: auto; 
 
 /* Mit Bewegung trägt der Seitengrund die Farbe (film.js blendet sie über), die Stationen werden durchsichtig. */
 html.bewegt .station { background: transparent; }
+
+/* Tür-Station nebeneinander (ab 901 px): passt ganz in den Bildschirm, auch auf kleinen Laptops,
+   weil sie beim Scrollen kurz stehen bleibt. */
+@media (min-width: 901px) {
+  #tuer { min-height: 100vh; padding: 48px 0; display: flex; align-items: center; }
+  #tuer .station__innen { width: 100%; }
+  .tuer { width: min(100%, 460px, calc((100vh - 96px) * 3 / 4)); }
+}
