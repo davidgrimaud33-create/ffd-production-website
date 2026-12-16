@@ -194,3 +194,52 @@ test('Hover nur Zugabe, Text bleibt für Screenreader', async () => {
     assert.equal(await gedrueckt(page, 'steffi'), 'false');
   });
 });
+
+// Bewegung: Farbdramaturgie, Tür, reduzierte Bewegung, Anker
+const bg = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).map(Number));
+const nah = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 3);
+const spalt = (page) => page.$eval('.tuer', (t) => t.querySelector('.tuer__spalt').getBoundingClientRect().width / t.getBoundingClientRect().width);
+const scrollZu = (page, y) => page.evaluate(async (y) => { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 50)); }, y);
+const oben = (page, sel) => page.$eval(sel, (e) => e.getBoundingClientRect().top + window.scrollY);
+
+test('Farbwechsel beim Scrollen', async () => {
+  await withPage({}, async ({ page }) => {
+    await page.waitForTimeout(600);
+    assert.ok(nah(await bg(page), [26, 22, 18]), `warm am Anfang: ${await bg(page)}`);
+    const y = await oben(page, '#dahinter');
+    for (let s = 0; s <= y + 200; s += 400) await scrollZu(page, s);
+    await page.waitForTimeout(1800);
+    assert.ok(nah(await bg(page), [19, 26, 29]), `kalt hinter der Tür: ${await bg(page)}`);
+  });
+});
+
+test('Tür öffnet sich', async () => {
+  await withPage({}, async ({ page }) => {
+    await page.waitForTimeout(600);
+    assert.ok(await spalt(page) < 0.1, `zu am Anfang: ${await spalt(page)}`);
+    const y = await oben(page, '#dahinter');
+    for (let s = 0; s <= y; s += 300) await scrollZu(page, s);
+    await page.waitForTimeout(1500);
+    assert.ok(await spalt(page) >= 0.4, `offen danach: ${await spalt(page)}`);
+  });
+});
+
+test('reduzierte Bewegung', async () => {
+  await withPage({ reducedMotion: true }, async ({ page }) => {
+    await page.waitForTimeout(600);
+    assert.equal((await page.$$('.pin-spacer')).length, 0);
+    const unsichtbar = await page.$$eval('.reveal', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length);
+    assert.equal(unsichtbar, 0);
+    assert.ok(await spalt(page) >= 0.4);
+  });
+});
+
+test('Anker tuer', async () => {
+  await withPage({}, async ({ page }) => {
+    await page.waitForTimeout(1500);
+    const top = await page.$eval('#tuer', (e) => e.getBoundingClientRect().top);
+    assert.ok(Math.abs(top) < 120, `#tuer oben im Bild (${top})`);
+    assert.equal(await page.$eval('#tuer .szene', (e) => getComputedStyle(e).opacity), '1');
+    assert.ok(await spalt(page) > 0.1, `nicht verschlossen: ${await spalt(page)}`);
+  }, P + '#tuer');
+});

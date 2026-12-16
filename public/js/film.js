@@ -17,8 +17,70 @@
     });
   }
 
+  /* Bewegung: Lenis, Farbdramaturgie (Gold → Kalt), sich öffnende Tür, ruhige Einblendungen.
+     Bei reduzierter Bewegung oder fehlendem GSAP passiert nichts: die Seite bleibt statisch. */
+  var FARBEN = { warm: '#1A1612', tuer: '#121212', kalt: '#131A1D', neutral: '#121212' };
+
+  function initBewegung() {
+    var ruhig = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    if (ruhig || !window.gsap || !window.ScrollTrigger) return;
+    var gsap = window.gsap, ST = window.ScrollTrigger;
+    gsap.registerPlugin(ST);
+    document.documentElement.classList.add('bewegt');
+
+    if (window.Lenis) {
+      var lenis = new window.Lenis({ lerp: 0.08, smoothWheel: true, wheelMultiplier: 0.9 });
+      lenis.on('scroll', ST.update);
+      gsap.ticker.add(function (t) { lenis.raf(t * 1000); });
+      gsap.ticker.lagSmoothing(0);
+    }
+
+    // Farbdramaturgie: der Seitengrund folgt der Station in der Bildmitte
+    var stationen = gsap.utils.toArray('.station');
+    gsap.set(document.body, { backgroundColor: FARBEN[stationen[0].dataset.mood] });
+    stationen.forEach(function (st) {
+      ST.create({
+        trigger: st, start: 'top 55%', end: 'bottom 55%',
+        onToggle: function (self) {
+          if (self.isActive) gsap.to(document.body, { backgroundColor: FARBEN[st.dataset.mood] || FARBEN.neutral, duration: 1.2, ease: 'power2.out', overwrite: true });
+        }
+      });
+    });
+
+    // Die Tür: geht beim Herannahen auf und ist offen, wenn die Station endet.
+    // Auf breiten Bildschirmen bleibt die Station dabei stehen (Pin), auf dem Handy nicht.
+    var station = document.getElementById('tuer');
+    var tuer = station && station.querySelector('.tuer');
+    if (tuer) {
+      var breit = window.matchMedia('(min-width: 900px)').matches;
+      var pinLaenge = breit ? 1.2 : 0;
+      if (breit) ST.create({ trigger: station, start: 'top top', end: function () { return '+=' + window.innerHeight * pinLaenge; }, pin: true, anticipatePin: 1 });
+      gsap.fromTo(tuer, { '--zu': '96%' }, {
+        '--zu': '50%', ease: 'none',
+        scrollTrigger: {
+          trigger: station, start: 'top 70%', scrub: 1, invalidateOnRefresh: true,
+          end: function () { return '+=' + window.innerHeight * (0.7 + pinLaenge); }
+        }
+      });
+    }
+
+    // Einblendungen: einmalig, ruhig
+    gsap.utils.toArray('.reveal:not(.paar)').forEach(function (el) {
+      gsap.from(el, { opacity: 0, y: 24, duration: 0.9, ease: 'power2.out', scrollTrigger: { trigger: el, start: 'top 85%', once: true } });
+    });
+    // Gegensatzpaare: erst das Gezeigte, dann das Verdrängte
+    gsap.utils.toArray('.paar.reveal').forEach(function (paar) {
+      var tl = gsap.timeline({ scrollTrigger: { trigger: paar, start: 'top 85%', once: true } });
+      tl.from(paar, { opacity: 0, y: 24, duration: 0.9, ease: 'power2.out' })
+        .from(paar.querySelector('.paar__verdraengt'), { opacity: 0, x: -12, duration: 0.9, ease: 'power2.out' }, 0.4);
+    });
+
+    window.addEventListener('load', function () { ST.refresh(); });
+  }
+
   function start() {
     initFiguren(document);
+    initBewegung();
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start);

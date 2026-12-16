@@ -204,3 +204,6 @@ html.js .figur.is-gespuert .figur__gespuert { opacity: 1; pointer-events: auto; 
   html.js .figur__gezeigt:hover + .figur__gespuert { opacity: 1; }
 }
 @media (prefers-reduced-motion: reduce) { html.js .figur__gespuert { transition: none; } }
+
+/* Mit Bewegung trägt der Seitengrund die Farbe (film.js blendet sie über), die Stationen werden durchsichtig. */
+html.bewegt .station { background: transparent; }
