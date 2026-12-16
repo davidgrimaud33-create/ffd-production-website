@@ -99,15 +99,17 @@ Dann http://localhost:8000 öffnen. Nicht als Datei per Doppelklick öffnen (Skr
 1. Änderungen in `public/` machen und lokal prüfen.
 2. Der Relaunch lebt auf Branch `relaunch` (Vorschau per Notfall-Befehl mit `--branch relaunch`). Live geht er erst nach Merge auf `main` und `git push`.
 3. Die GitHub Action lädt `public/` zu Cloudflare Pages hoch (ca. 1 Minute).
-4. Prüfen: https://ffd-production-website.pages.dev
+4. Prüfen: https://ffd-production.pages.dev
 
 Repo: `git@github.com:davidgrimaud33-create/ffd-production-website.git`
-Cloudflare-Projekt: `ffd-production-website` (Konto david.grimaud33)
-Secret im Repo: `CLOUDFLARE_API_TOKEN` (Cloudflare Pages: Edit).
-Notfall ohne GitHub: erst `node scripts/build-content.mjs`, dann `npx wrangler pages deploy public --project-name ffd-production-website --branch main`
+Cloudflare-Projekt: `ffd-production` im Konto von FFD Production (Farouk, ffd_production@t-online.de), Account-ID `341c8e47a293aeb2fd5b9d6c2bb582c3`. David ist dort Mitglied (david.grimaud33@gmail.com).
+Secret im Repo: `CLOUDFLARE_API_TOKEN_FFD` (Token aus dem FFD-Konto, Cloudflare Pages: Edit).
+Altes Projekt `ffd-production-website` in Davids eigenem Konto (Secret `CLOUDFLARE_API_TOKEN`) wird seit 16.12.2026 nicht mehr aktualisiert.
+Wrangler sieht zwei Konten, deshalb bei manuellen Befehlen immer `CLOUDFLARE_ACCOUNT_ID=341c8e47a293aeb2fd5b9d6c2bb582c3` voranstellen.
+Notfall ohne GitHub: erst `node scripts/build-content.mjs`, dann `CLOUDFLARE_ACCOUNT_ID=341c8e47a293aeb2fd5b9d6c2bb582c3 npx wrangler pages deploy public --project-name ffd-production --branch main`
 Vorschau eines Branches (ohne live zu gehen): dasselbe mit `--branch <name>`, ergibt eine eigene Vorschau-URL.
 
-**Suchmaschinen:** Solange die Seite nur unter pages.dev läuft, ist sie auf `noindex` gestellt (Meta-Tag in `index.html`, `impressum.html`, `datenschutz.html` und `X-Robots-Tag` in `public/_headers`). Beim Umzug auf die eigene Domain alle Stellen entfernen (auch in allen Seiten unter `fr/` und `en/` und den Unterseiten), in `public/robots.txt` die Sitemap eintragen und die `hreflang`-Links in allen Seiten auf absolute URLs umstellen.
+**Suchmaschinen:** Solange die Seite nur unter pages.dev läuft (ffd-production.pages.dev), ist sie auf `noindex` gestellt (Meta-Tag in `index.html`, `impressum.html`, `datenschutz.html` und `X-Robots-Tag` in `public/_headers`). Beim Umzug auf die eigene Domain alle Stellen entfernen (auch in allen Seiten unter `fr/` und `en/` und den Unterseiten), in `public/robots.txt` die Sitemap eintragen und die `hreflang`-Links in allen Seiten auf absolute URLs umstellen.
 
 ## Regeln
 

@@ -44,9 +44,11 @@ jobs:
       - name: Inhalte aufbereiten
         run: node scripts/build-content.mjs
 
+      # Ziel: Cloudflare-Konto von FFD Production (Farouk), Projekt ffd-production → https://ffd-production.pages.dev
+      # (bis 16.12.2026: Davids Konto a85652029c4e35a2fc75172ec88c3b9d, Projekt ffd-production-website, Secret CLOUDFLARE_API_TOKEN)
       - name: Auf Cloudflare Pages veröffentlichen
         uses: cloudflare/wrangler-action@v3
         with:
-          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
-          accountId: a85652029c4e35a2fc75172ec88c3b9d
-          command: pages deploy public --project-name=ffd-production-website --branch=main --commit-dirty=true
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN_FFD }}
+          accountId: 341c8e47a293aeb2fd5b9d6c2bb582c3
+          command: pages deploy public --project-name=ffd-production --branch=main --commit-dirty=true
