@@ -1,0 +1,186 @@
+/* Präsentationsseite „Dem Schweigen so nah – Der Film“ (der-film.html).
+   Farben und Schriften nach Farouks Vorgabe „Farbpalette und Schriften“ (13.11.2026),
+   ergänzt um einen warmen und einen kühlen Grund für die Farbdramaturgie.
+   Ohne JavaScript ist alles sichtbar: zweite Ebenen offen, Tür offen. */
+
+@font-face { font-family: 'Oswald'; font-style: normal; font-weight: 200 400; font-display: swap;
+  src: url(../fonts/oswald-normal-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Oswald'; font-style: normal; font-weight: 200 400; font-display: swap;
+  src: url(../fonts/oswald-normal-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+@font-face { font-family: 'Source Serif 4'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url(../fonts/source-serif-4-italic-latin-ext.woff2) format('woff2');
+  unicode-range: U+0100-02BA, U+02BD-02C5, U+02C7-02CC, U+02CE-02D7, U+02DD-02FF, U+0304, U+0308, U+0329, U+1D00-1DBF, U+1E00-1E9F, U+1EF2-1EFF, U+2020, U+20A0-20AB, U+20AD-20C4, U+2113, U+2C60-2C7F, U+A720-A7FF; }
+@font-face { font-family: 'Source Serif 4'; font-style: italic; font-weight: 400; font-display: swap;
+  src: url(../fonts/source-serif-4-italic-latin.woff2) format('woff2');
+  unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD; }
+
+:root {
+  --grund: #121212;
+  --flaeche: #1C1C1B;
+  --linie: #2E2E2C;
+  --text: #EDE8E0;
+  --leise: #A8A49C;
+  --titel-rot: #D2232C;
+  --aktion: #B01B23;
+  --aktion-hover: #8E141A;
+  --gold: #C98A4B;
+  --nebel: #8C8C88;
+  --hilfe: #1E292D;
+  --warm: #1A1612;   /* Grund der Fassade (Stationen 01–02) */
+  --kalt: #131A1D;   /* Grund hinter der Tür (Stationen 04–05) */
+
+  --titelschrift: 'Oswald', 'Arial Narrow', sans-serif;
+  --textschrift: 'Inter', system-ui, sans-serif;
+  --zitatschrift: 'Source Serif 4', Georgia, serif;
+  --rand: clamp(16px, 5vw, 48px);
+  --abstand: 120px;
+}
+@media (max-width: 700px) { :root { --abstand: 64px; } }
+
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--station-bg, var(--grund));
+  color: var(--text);
+  font: 400 17px/28px var(--textschrift);
+}
+@media (max-width: 700px) { body { font-size: 16px; line-height: 26px; } }
+img { display: block; max-width: 100%; height: auto; }
+a { color: inherit; text-underline-offset: 3px; }
+a:focus-visible, button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+p { margin: 0 0 1em; }
+
+/* Entwurfsleiste und Kopf */
+.entwurf {
+  margin: 0; padding: 6px var(--rand);
+  background: var(--flaeche); border-bottom: 1px solid var(--linie);
+  color: var(--leise); font-size: 14px; line-height: 20px; text-align: center;
+}
+.kopf { display: flex; justify-content: space-between; align-items: center; gap: 16px; padding: 20px var(--rand); }
+.kopf__marke { font-family: var(--titelschrift); font-weight: 300; letter-spacing: .14em; text-transform: uppercase; text-decoration: none; }
+.kopf__zurueck { color: var(--leise); text-decoration: none; }
+.kopf__zurueck:hover { color: var(--text); text-decoration: underline; }
+
+/* Stationen: ohne JS trägt jede Station ihre eigene Grundfarbe */
+.station { padding: var(--abstand) 0; }
+.station[data-mood="warm"] { background: var(--warm); }
+.station[data-mood="tuer"], .station[data-mood="neutral"] { background: var(--grund); }
+.station[data-mood="kalt"] { background: var(--kalt); }
+.station__innen { max-width: 1200px; margin: 0 auto; padding: 0 var(--rand); }
+.station__innen + .bild, .bild + .station__innen { margin-top: 64px; }
+
+/* Schrift */
+.label { display: block; margin: 0 0 16px; color: var(--leise); font: 600 13px/18px var(--textschrift); letter-spacing: .2em; text-transform: uppercase; }
+.titel { margin: 0 0 32px; font: 200 88px/0.95 var(--titelschrift); letter-spacing: .14em; text-transform: uppercase; }
+.rot { color: var(--titel-rot); }
+h2 { margin: 0 0 24px; font: 300 56px/1.05 var(--titelschrift); letter-spacing: .14em; text-transform: uppercase; }
+h3 { margin: 0 0 8px; font: 400 24px/1.3 var(--titelschrift); letter-spacing: .1em; text-transform: uppercase; }
+.lead { max-width: 38em; font-size: 20px; line-height: 32px; }
+.klein, figcaption { color: var(--leise); font-size: 14px; line-height: 22px; }
+.logline { max-width: 42em; margin-top: 48px; color: var(--leise); }
+.logline .label { display: block; }
+@media (max-width: 700px) {
+  .titel { font-size: 44px; letter-spacing: .1em; }
+  h2 { font-size: 32px; }
+  h3 { font-size: 22px; }
+  .lead { font-size: 18px; line-height: 28px; }
+}
+blockquote { margin: 0; }
+blockquote p, .gedanke {
+  font: italic 400 26px/38px var(--zitatschrift);
+  border-left: 2px solid var(--gold); padding-left: 20px;
+}
+@media (max-width: 700px) { blockquote p, .gedanke { font-size: 21px; line-height: 31px; } }
+
+/* Bilder */
+.bild { margin: 0; }
+.bild--breit { max-width: 1600px; margin-left: auto; margin-right: auto; }
+.bild--breit img { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; }
+figcaption { padding: 8px var(--rand) 0; }
+.bild--breit figcaption { text-align: right; }
+
+/* Gegensatzpaare: gezeigt (Text) / gespürt bzw. verdrängt (Abendgold, kursiv) */
+.paare { list-style: none; margin: 48px 0; padding: 0; border-top: 1px solid var(--linie); }
+.paar { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; align-items: baseline; padding: 20px 0; border-bottom: 1px solid var(--linie); }
+.paar p { margin: 0; }
+.paar__gezeigt { font: 300 36px/1.15 var(--titelschrift); letter-spacing: .14em; text-transform: uppercase; }
+.paar__verdraengt { font: italic 400 30px/1.2 var(--zitatschrift); color: var(--gold); }
+.paar--einzeln { margin-top: 48px; border-top: 1px solid var(--linie); border-bottom: 1px solid var(--linie); }
+.paar--einzeln .paar__gezeigt, .paar--einzeln .paar__verdraengt { font: 400 20px/30px var(--textschrift); letter-spacing: 0; text-transform: none; }
+.paar--einzeln .paar__verdraengt { font-family: var(--zitatschrift); font-style: italic; font-size: 22px; }
+.paar__label { display: block; margin-bottom: 4px; color: var(--leise); font: 600 13px/18px var(--textschrift); font-style: normal; letter-spacing: .2em; text-transform: uppercase; }
+@media (max-width: 700px) {
+  .paar { grid-template-columns: 1fr; gap: 4px; }
+  .paar__gezeigt { font-size: 26px; }
+  .paar__verdraengt { font-size: 24px; }
+}
+
+/* Figuren */
+.figuren { display: grid; gap: 32px; margin-top: 48px; }
+.figuren--gross { grid-template-columns: 1fr 1fr; }
+.figuren--klein { grid-template-columns: 1fr 1fr; }
+@media (max-width: 900px) { .figuren--gross, .figuren--klein { grid-template-columns: 1fr; } }
+.figur { margin: 0; position: relative; }
+.figur img { width: 100%; aspect-ratio: 3 / 4; object-fit: cover; }
+.figuren--klein .figur img { aspect-ratio: 4 / 5; }
+.figur h3 { margin-top: 16px; }
+.figur__gezeigt p { color: var(--leise); }
+.figur__gespuert { margin-top: 16px; }
+.figur__gespuert img + blockquote { margin-top: 16px; }
+.figur figcaption { padding: 8px 0 0; }
+.figur__umschalter {
+  margin-top: 8px; padding: 10px 16px;
+  background: transparent; color: var(--text); border: 1px solid var(--linie); border-radius: 4px;
+  font: 600 16px/20px var(--textschrift); cursor: pointer;
+}
+.figur__umschalter:hover { border-color: var(--leise); }
+html:not(.js) .figur__umschalter { display: none; }
+
+/* Die Tür: dunkles Türblatt vor dem Bild, rechts der Lichtspalt. Ohne JS halb offen. */
+.tuer-layout { display: grid; grid-template-columns: 1.2fr 1fr; gap: 64px; align-items: center; }
+@media (max-width: 900px) { .tuer-layout { grid-template-columns: 1fr; } }
+.szene { margin-top: 32px; }
+.szene footer { margin-top: 12px; padding-left: 22px; }
+.tuer { position: relative; aspect-ratio: 3 / 4; max-width: 460px; width: 100%; justify-self: center; overflow: hidden; background: #0B0B0B; --zu: 55%; }
+.tuer img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.tuer__fluegel { position: absolute; top: 0; bottom: 0; left: 0; width: var(--zu); background: #0D0D0C; border-right: 2px solid var(--text); }
+.tuer__spalt { position: absolute; top: 0; bottom: 0; right: 0; width: calc(100% - var(--zu)); }
+
+/* Moodboard */
+.moodboard { margin-top: 80px; }
+.moodboard__raster { display: grid; grid-template-columns: 1fr 1.6fr 1fr; gap: 16px; align-items: end; margin-bottom: 12px; }
+.moodboard__raster img { width: 100%; object-fit: cover; }
+@media (max-width: 700px) { .moodboard__raster { grid-template-columns: 1fr; } }
+
+/* Zeile: Zahl, Referenzen, Hilfe */
+.zahl { margin: 48px 0; padding: 24px; background: var(--flaeche); max-width: 46em; }
+.zahl p:first-child { font-size: 20px; line-height: 32px; }
+.zahl strong { font-family: var(--titelschrift); font-weight: 300; font-size: 1.4em; letter-spacing: .05em; }
+.referenzen { list-style: none; margin: 0 0 48px; padding: 0; max-width: 46em; }
+.referenzen li { padding: 12px 0; border-bottom: 1px solid var(--linie); }
+.hilfe { padding: 24px; background: var(--hilfe); max-width: 46em; }
+.hilfe p { margin: 0; }
+
+/* Mitschreiben */
+.zeitplan { list-style: none; margin: 48px 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 24px; }
+.zeitplan li { padding-top: 16px; border-top: 2px solid var(--gold); }
+.zeitplan span { display: block; color: var(--gold); font: 600 13px/18px var(--textschrift); letter-spacing: .2em; text-transform: uppercase; margin-bottom: 6px; }
+@media (max-width: 700px) { .zeitplan { grid-template-columns: 1fr; } }
+.team { display: grid; gap: 8px; margin: 0 0 48px; }
+.team div { display: grid; grid-template-columns: 9em 1fr; gap: 16px; }
+.team dt { color: var(--leise); }
+.team dd { margin: 0; }
+@media (max-width: 500px) { .team div { grid-template-columns: 1fr; gap: 0; } }
+.aktion { display: flex; flex-wrap: wrap; align-items: center; gap: 16px 32px; }
+.cta {
+  display: inline-block; padding: 16px 28px; border-radius: 4px;
+  background: var(--aktion); color: #FFFFFF; font: 600 16px/20px var(--textschrift); text-decoration: none;
+}
+.cta:hover { background: var(--aktion-hover); }
+
+/* Fuß */
+.fuss { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 32px var(--rand); border-top: 1px solid var(--linie); color: var(--leise); font-size: 14px; }
+.fuss a { color: var(--leise); }

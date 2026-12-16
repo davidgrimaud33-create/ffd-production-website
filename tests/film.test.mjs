@@ -1,0 +1,133 @@
+// Präsentationsseite „Der Film“ (nur Deutsch, Entwurf): Stationen, Inhalte, Kennzeichnung, ohne JS, Mobil.
+import { test, before, after } from 'node:test';
+import assert from 'node:assert/strict';
+import { startServer, openPage } from './helpers.mjs';
+
+const P = '/der-film.html';
+const IDS = ['fassade', 'maenner', 'tuer', 'dahinter', 'zeile', 'mitschreiben'];
+
+let srv;
+before(async () => { srv = await startServer(); });
+after(async () => { await srv.close(); });
+
+async function withPage(opts, fn, path = P) {
+  const o = await openPage(srv.url + path, opts);
+  try { await fn(o); } finally { await o.browser.close(); }
+}
+const text = (page, sel) => page.$eval(sel, (e) => e.textContent.replace(/\s+/g, ' ').trim());
+
+test('sechs Stationen in Reihenfolge', async () => {
+  await withPage({}, async ({ page }) => {
+    assert.deepEqual(await page.$$eval('section.station', (s) => s.map((e) => e.id)), IDS);
+  });
+});
+
+test('keine externen Ressourcen, noindex', async () => {
+  await withPage({}, async ({ page, external }) => {
+    await page.evaluate(async () => {
+      for (let y = 0; y < document.body.scrollHeight; y += 600) { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 30)); }
+    });
+    assert.deepEqual(external, []);
+    assert.equal(await page.$eval('meta[name=robots]', (m) => m.content), 'noindex');
+  });
+});
+
+test('Titel und Rot nur zweimal', async () => {
+  await withPage({}, async ({ page }) => {
+    assert.match(await text(page, 'h1'), /Dem Schweigen so nah/i);
+    const counts = await page.evaluate(() => {
+      const all = [...document.querySelectorAll('body *')];
+      return {
+        rot: all.filter((e) => getComputedStyle(e).color === 'rgb(210, 35, 44)' && e.textContent.trim()).map((e) => e.textContent.trim()),
+        aktion: all.filter((e) => getComputedStyle(e).backgroundColor === 'rgb(176, 27, 35)').length,
+      };
+    });
+    assert.deepEqual(counts.rot, ['Schweigen']);
+    assert.equal(counts.aktion, 1);
+  });
+});
+
+test('Unterstützen führt zur Projektseite', async () => {
+  await withPage({}, async ({ page }) => {
+    assert.equal(await text(page, 'a.cta[href="/dem-schweigen-so-nah#unterstuetzen"]'), 'Jetzt unterstützen');
+  });
+});
+
+test('Hilfetelefon', async () => {
+  await withPage({}, async ({ page }) => {
+    assert.match(await text(page, '#zeile .hilfe'), /116 016/);
+    assert.equal(await page.$eval('#zeile .hilfe', (e) => getComputedStyle(e).backgroundColor), 'rgb(30, 41, 45)');
+  });
+});
+
+test('BKA-Zahl mit Quelle', async () => {
+  await withPage({}, async ({ page }) => {
+    const t = await text(page, '#zeile');
+    assert.match(t, /265\.942/);
+    assert.match(t, /Bundeskriminalamt/);
+  });
+});
+
+test('Zeitplan nur gesicherte Daten', async () => {
+  await withPage({}, async ({ page }) => {
+    const t = await text(page, '#mitschreiben .zeitplan');
+    assert.match(t, /Ende April bis Mai 2027/);
+    assert.doesNotMatch(t, /20(2[89]|3\d)/);
+  });
+});
+
+test('Entwurfsleiste', async () => {
+  await withPage({}, async ({ page }) => {
+    assert.match(await text(page, '.entwurf'), /^Entwurf/);
+    assert.ok(await page.$eval('.entwurf', (e) => e.offsetHeight > 0));
+  });
+});
+
+test('Bilder gekennzeichnet', async () => {
+  await withPage({}, async ({ page }) => {
+    const res = await page.$$eval('main img', (imgs) => imgs.map((img) => {
+      const fig = img.closest('figure');
+      const cap = fig?.querySelector('figcaption')?.textContent || '';
+      const mood = img.closest('.moodboard')?.textContent || '';
+      return { alt: img.alt.trim(), ok: /KI-generiert, kein Filmstill/.test(cap) || /KI-generiert/.test(mood) || !!img.closest('.tuer'), src: img.getAttribute('src'), deko: !!img.closest('[aria-hidden="true"]') };
+    }));
+    assert.ok(res.length >= 10, 'mindestens 10 Bilder');
+    for (const r of res) {
+      if (!r.deko) assert.ok(r.alt.length > 0, `alt fehlt: ${r.src}`);
+      assert.ok(r.ok, `Kennzeichnung fehlt: ${r.src}`);
+    }
+  });
+});
+
+test('Impressum und Datenschutz erreichbar', async () => {
+  await withPage({}, async ({ page }) => {
+    for (const href of ['/#impressum', '/datenschutz.html', '/dem-schweigen-so-nah']) {
+      assert.ok(await page.$(`a[href="${href}"]`), `Link ${href}`);
+    }
+  });
+});
+
+test('ohne JS alles sichtbar', async () => {
+  await withPage({ js: false }, async ({ page }) => {
+    const hidden = await page.$$eval('.figur__gespuert, .paar__verdraengt, .reveal, .station', (els) =>
+      els.filter((e) => e.offsetHeight === 0 || getComputedStyle(e).opacity !== '1' || getComputedStyle(e).visibility === 'hidden').map((e) => e.className));
+    assert.deepEqual(hidden, []);
+    assert.ok((await page.$$('.figur__gespuert')).length >= 4);
+    assert.equal((await page.$$('.paare .paar')).length, 5);
+    const open = await page.$eval('.tuer', (t) => t.querySelector('.tuer__spalt').getBoundingClientRect().width / t.getBoundingClientRect().width);
+    assert.ok(open >= 0.4, `Tür offen ohne JS (${open})`);
+  });
+});
+
+test('mobile ohne Überlauf', async () => {
+  await withPage({ width: 390, height: 844 }, async ({ page }) => {
+    assert.ok((await page.$$('main .station p')).length >= 10, 'Seite mit Inhalt');
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth) <= 390);
+    const small = await page.$$eval('main p.label', (ps) => ps.filter((p) => parseFloat(getComputedStyle(p).fontSize) < 13).map((p) => p.textContent.slice(0, 30)));
+    assert.deepEqual(small, []);
+    const klein = await page.$$eval('main p.klein', (ps) => ps.filter((p) => parseFloat(getComputedStyle(p).fontSize) < 14).map((p) => p.textContent.slice(0, 30)));
+    assert.deepEqual(klein, []);
+    const body = await page.$$eval('main p:not(.klein):not(.label)', (ps) => ps.filter((p) => parseFloat(getComputedStyle(p).fontSize) < 16).map((p) => p.textContent.slice(0, 30)));
+    assert.deepEqual(body, []);
+  });
+});

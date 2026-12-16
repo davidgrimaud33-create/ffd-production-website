@@ -8,7 +8,7 @@ let srv;
 before(async () => { srv = await startServer(); });
 after(async () => { await srv.close(); });
 
-const OLD = execSync('git show main:public/index.html', { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });
+const OLD = execSync('git show main:public/produktionen.html', { cwd: new URL('..', import.meta.url).pathname, encoding: 'utf8' });
 const YT = OLD.match(/https:\/\/youtu\.be\/[\w-]+/)[0];
 
 async function withPage(fn, opts) {
