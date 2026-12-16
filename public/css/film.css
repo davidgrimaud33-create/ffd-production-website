@@ -184,3 +184,23 @@ html:not(.js) .figur__umschalter { display: none; }
 /* Fuß */
 .fuss { display: flex; flex-wrap: wrap; gap: 8px 24px; padding: 32px var(--rand); border-top: 1px solid var(--linie); color: var(--leise); font-size: 14px; }
 .fuss a { color: var(--leise); }
+
+/* Doppelporträts mit JavaScript: die zweite Ebene liegt über dem Bild der ersten und ist zunächst durchsichtig.
+   Sie bleibt im Dokument (kein display:none), damit Screenreader den Satz finden. */
+html.js .figur__gezeigt { position: relative; }
+html.js .figur__gespuert {
+  position: absolute; left: 0; right: 0; top: 0; margin: 0;
+  aspect-ratio: 3 / 4; overflow: hidden;
+  display: flex; flex-direction: column; justify-content: flex-end;
+  background: var(--flaeche);
+  opacity: 0; pointer-events: none;
+  transition: opacity 600ms ease;
+}
+html.js .figuren--klein .figur__gespuert { aspect-ratio: 4 / 5; justify-content: center; }
+html.js .figur__gespuert img { position: absolute; inset: 0; height: 100%; }
+html.js .figur__gespuert blockquote { position: relative; margin: 0; padding: 24px; background: rgba(18, 18, 18, .82); }
+html.js .figur.is-gespuert .figur__gespuert { opacity: 1; pointer-events: auto; }
+@media (hover: hover) {
+  html.js .figur__gezeigt:hover + .figur__gespuert { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) { html.js .figur__gespuert { transition: none; } }

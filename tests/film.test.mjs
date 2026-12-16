@@ -148,3 +148,49 @@ test('Bilddateien webtauglich', async () => {
     }
   });
 });
+
+// Doppelporträts: zweite Ebene per Klick, Tastatur, Hover (nur Zugabe)
+const sichtbar = (page, sel) => page.$eval(sel, (e) => getComputedStyle(e).opacity);
+const gedrueckt = (page, id) => page.$eval(`#figur-${id} .figur__umschalter`, (b) => b.getAttribute('aria-pressed'));
+
+test('zweite Ebene per Klick', async () => {
+  await withPage({}, async ({ page }) => {
+    const sel = '#gespuert-joerg';
+    assert.equal(await gedrueckt(page, 'joerg'), 'false');
+    assert.equal(await sichtbar(page, sel), '0');
+    await page.click('#figur-joerg .figur__umschalter');
+    await page.waitForTimeout(800);
+    assert.equal(await gedrueckt(page, 'joerg'), 'true');
+    assert.equal(await sichtbar(page, sel), '1');
+    await page.click('#figur-joerg .figur__umschalter');
+    await page.waitForTimeout(800);
+    assert.equal(await gedrueckt(page, 'joerg'), 'false');
+    assert.equal(await sichtbar(page, sel), '0');
+  });
+});
+
+test('zweite Ebene per Tastatur', async () => {
+  await withPage({}, async ({ page }) => {
+    await page.focus('#figur-thomas .figur__umschalter');
+    await page.keyboard.press('Enter');
+    await page.waitForTimeout(800);
+    assert.equal(await gedrueckt(page, 'thomas'), 'true');
+    assert.equal(await sichtbar(page, '#gespuert-thomas'), '1');
+    await page.keyboard.press('Space');
+    await page.waitForTimeout(800);
+    assert.equal(await gedrueckt(page, 'thomas'), 'false');
+  });
+});
+
+test('Hover nur Zugabe, Text bleibt für Screenreader', async () => {
+  await withPage({}, async ({ page }) => {
+    const sel = '#gespuert-steffi';
+    assert.notEqual(await page.$eval(sel, (e) => getComputedStyle(e).display), 'none');
+    assert.equal(await page.$eval(sel, (e) => e.closest('[aria-hidden="true"]')), null);
+    assert.equal(await sichtbar(page, sel), '0');
+    await page.hover('#figur-steffi .figur__gezeigt img');
+    await page.waitForTimeout(800);
+    assert.equal(await sichtbar(page, sel), '1');
+    assert.equal(await gedrueckt(page, 'steffi'), 'false');
+  });
+});
