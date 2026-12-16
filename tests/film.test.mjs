@@ -49,7 +49,7 @@ test('Titel und Rot nur zweimal', async () => {
 
 test('Unterstützen führt zur Projektseite', async () => {
   await withPage({}, async ({ page }) => {
-    assert.equal(await text(page, 'a.cta[href="/dem-schweigen-so-nah#unterstuetzen"]'), 'Jetzt unterstützen');
+    assert.equal(await text(page, 'a.cta[href="/dem-schweigen-so-nah.html#unterstuetzen"]'), 'Jetzt unterstützen');
   });
 });
 
@@ -101,7 +101,7 @@ test('Bilder gekennzeichnet', async () => {
 
 test('Impressum und Datenschutz erreichbar', async () => {
   await withPage({}, async ({ page }) => {
-    for (const href of ['/#impressum', '/datenschutz.html', '/dem-schweigen-so-nah']) {
+    for (const href of ['/#impressum', '/datenschutz.html', '/dem-schweigen-so-nah.html']) {
       assert.ok(await page.$(`a[href="${href}"]`), `Link ${href}`);
     }
   });
@@ -149,9 +149,18 @@ test('Bilddateien webtauglich', async () => {
   });
 });
 
+// Warten auf einen Zustand statt fester Pausen: fragt alle 50 ms im Browser nach, höchstens 6 s
+async function bis(page, fn, arg, meldung) {
+  try { await page.waitForFunction(fn, arg, { timeout: 6000, polling: 50 }); }
+  catch { assert.fail(typeof meldung === 'function' ? await meldung() : meldung); }
+}
+// Seite fertig: geladen und film.js hat die Bewegung eingerichtet (oder bewusst darauf verzichtet)
+const bereit = (page) => bis(page, () => document.readyState === 'complete' && (document.documentElement.classList.contains('bewegt') || matchMedia('(prefers-reduced-motion: reduce)').matches), null, 'Seite nicht bereit');
+
 // Doppelporträts: zweite Ebene per Klick, Tastatur, Hover (nur Zugabe)
 const sichtbar = (page, sel) => page.$eval(sel, (e) => getComputedStyle(e).opacity);
 const gedrueckt = (page, id) => page.$eval(`#figur-${id} .figur__umschalter`, (b) => b.getAttribute('aria-pressed'));
+const deckkraft = (page, sel, wert) => bis(page, ([s, w]) => getComputedStyle(document.querySelector(s)).opacity === w, [sel, wert], async () => `${sel}: Deckkraft ${await sichtbar(page, sel)} statt ${wert}`);
 
 test('zweite Ebene per Klick', async () => {
   await withPage({}, async ({ page }) => {
@@ -159,13 +168,11 @@ test('zweite Ebene per Klick', async () => {
     assert.equal(await gedrueckt(page, 'joerg'), 'false');
     assert.equal(await sichtbar(page, sel), '0');
     await page.click('#figur-joerg .figur__umschalter');
-    await page.waitForTimeout(800);
     assert.equal(await gedrueckt(page, 'joerg'), 'true');
-    assert.equal(await sichtbar(page, sel), '1');
+    await deckkraft(page, sel, '1');
     await page.click('#figur-joerg .figur__umschalter');
-    await page.waitForTimeout(800);
     assert.equal(await gedrueckt(page, 'joerg'), 'false');
-    assert.equal(await sichtbar(page, sel), '0');
+    await deckkraft(page, sel, '0');
   });
 });
 
@@ -173,12 +180,11 @@ test('zweite Ebene per Tastatur', async () => {
   await withPage({}, async ({ page }) => {
     await page.focus('#figur-thomas .figur__umschalter');
     await page.keyboard.press('Enter');
-    await page.waitForTimeout(800);
     assert.equal(await gedrueckt(page, 'thomas'), 'true');
-    assert.equal(await sichtbar(page, '#gespuert-thomas'), '1');
+    await deckkraft(page, '#gespuert-thomas', '1');
     await page.keyboard.press('Space');
-    await page.waitForTimeout(800);
     assert.equal(await gedrueckt(page, 'thomas'), 'false');
+    await deckkraft(page, '#gespuert-thomas', '0');
   });
 });
 
@@ -189,45 +195,52 @@ test('Hover nur Zugabe, Text bleibt für Screenreader', async () => {
     assert.equal(await page.$eval(sel, (e) => e.closest('[aria-hidden="true"]')), null);
     assert.equal(await sichtbar(page, sel), '0');
     await page.hover('#figur-steffi .figur__gezeigt img');
-    await page.waitForTimeout(800);
-    assert.equal(await sichtbar(page, sel), '1');
+    await deckkraft(page, sel, '1');
     assert.equal(await gedrueckt(page, 'steffi'), 'false');
   });
 });
 
 // Bewegung: Farbdramaturgie, Tür, reduzierte Bewegung, Anker
 const bg = (page) => page.evaluate(() => getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).map(Number));
-const nah = (a, b) => a.every((v, i) => Math.abs(v - b[i]) <= 3);
 const spalt = (page) => page.$eval('.tuer', (t) => t.querySelector('.tuer__spalt').getBoundingClientRect().width / t.getBoundingClientRect().width);
-const scrollZu = (page, y) => page.evaluate(async (y) => { window.scrollTo(0, y); await new Promise((r) => setTimeout(r, 50)); }, y);
+// scrollen und zwei Bildaufbauten abwarten, damit ScrollTrigger den neuen Stand sieht
+const scrollZu = (page, y) => page.evaluate((y) => { window.scrollTo(0, y); return new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r))); }, y);
 const oben = (page, sel) => page.$eval(sel, (e) => e.getBoundingClientRect().top + window.scrollY);
+const farbe = (page, ziel, was) => bis(page, (z) => {
+  const c = getComputedStyle(document.body).backgroundColor.match(/\d+/g).slice(0, 3).map(Number);
+  return c.every((v, i) => Math.abs(v - z[i]) <= 3);
+}, ziel, async () => `${was}: ${await bg(page)}`);
+const spaltMin = (page, min, was) => bis(page, (m) => {
+  const t = document.querySelector('.tuer');
+  return t.querySelector('.tuer__spalt').getBoundingClientRect().width / t.getBoundingClientRect().width >= m;
+}, min, async () => `${was}: Spalt ${await spalt(page)}`);
+const gepinnt = (page) => page.$$eval('.pin-spacer', (e) => e.length);
+const pins = (page, n, was) => bis(page, (n) => document.querySelectorAll('.pin-spacer').length === n, n, async () => `${was}: ${await gepinnt(page)} Pins`);
 
 test('Farbwechsel beim Scrollen', async () => {
   await withPage({}, async ({ page }) => {
-    await page.waitForTimeout(600);
-    assert.ok(nah(await bg(page), [26, 22, 18]), `warm am Anfang: ${await bg(page)}`);
+    await bereit(page);
+    await farbe(page, [26, 22, 18], 'warm am Anfang');
     const y = await oben(page, '#dahinter');
     for (let s = 0; s <= y + 200; s += 400) await scrollZu(page, s);
-    await page.waitForTimeout(1800);
-    assert.ok(nah(await bg(page), [19, 26, 29]), `kalt hinter der Tür: ${await bg(page)}`);
+    await farbe(page, [19, 26, 29], 'kalt hinter der Tür');
   });
 });
 
 test('Tür öffnet sich', async () => {
   await withPage({}, async ({ page }) => {
-    await page.waitForTimeout(600);
+    await bereit(page);
     assert.ok(await spalt(page) < 0.1, `zu am Anfang: ${await spalt(page)}`);
     const y = await oben(page, '#dahinter');
     for (let s = 0; s <= y; s += 300) await scrollZu(page, s);
-    await page.waitForTimeout(1500);
-    assert.ok(await spalt(page) >= 0.4, `offen danach: ${await spalt(page)}`);
+    await spaltMin(page, 0.4, 'offen danach');
   });
 });
 
 test('reduzierte Bewegung', async () => {
   await withPage({ reducedMotion: true }, async ({ page }) => {
-    await page.waitForTimeout(600);
-    assert.equal((await page.$$('.pin-spacer')).length, 0);
+    await bereit(page);
+    assert.equal(await gepinnt(page), 0);
     const unsichtbar = await page.$$eval('.reveal', (els) => els.filter((e) => getComputedStyle(e).opacity !== '1').length);
     assert.equal(unsichtbar, 0);
     assert.ok(await spalt(page) >= 0.4);
@@ -236,46 +249,52 @@ test('reduzierte Bewegung', async () => {
 
 test('Anker tuer', async () => {
   await withPage({}, async ({ page }) => {
-    await page.waitForTimeout(1500);
-    const top = await page.$eval('#tuer', (e) => e.getBoundingClientRect().top);
-    assert.ok(Math.abs(top) < 120, `#tuer oben im Bild (${top})`);
-    assert.equal(await page.$eval('#tuer .szene', (e) => getComputedStyle(e).opacity), '1');
-    assert.ok(await spalt(page) >= 0.4, `offen bei direktem Aufruf: ${await spalt(page)}`);
+    await bereit(page);
+    await bis(page, () => Math.abs(document.getElementById('tuer').getBoundingClientRect().top) < 120, null,
+      async () => `#tuer nicht oben im Bild (${await page.$eval('#tuer', (e) => e.getBoundingClientRect().top)})`);
+    await deckkraft(page, '#tuer .szene', '1');
+    await spaltMin(page, 0.4, 'offen bei direktem Aufruf');
   }, P + '#tuer');
 });
 
 // Feinschliff nach der Gesamtprüfung
-const gepinnt = (page) => page.$$eval('.pin-spacer', (e) => e.length);
-
 test('bei genau 900 px kein Pin der gestapelten Tür', async () => {
   await withPage({ width: 900, height: 700 }, async ({ page }) => {
-    await page.waitForTimeout(600);
+    await bereit(page);
     assert.equal(await gepinnt(page), 0);
   });
 });
 
 test('Pin folgt dem Drehen des Tablets', async () => {
   await withPage({ width: 1180, height: 820 }, async ({ page }) => {
-    await page.waitForTimeout(600);
-    assert.equal(await gepinnt(page), 1, 'quer: Pin');
+    await bereit(page);
+    await pins(page, 1, 'quer');
     await page.setViewportSize({ width: 820, height: 1180 });
-    await page.waitForTimeout(800);
-    assert.equal(await gepinnt(page), 0, 'hochkant: kein Pin');
+    await pins(page, 0, 'hochkant');
     await page.setViewportSize({ width: 1180, height: 820 });
-    await page.waitForTimeout(800);
-    assert.equal(await gepinnt(page), 1, 'wieder quer: Pin');
+    await pins(page, 1, 'wieder quer');
   });
 });
 
 for (const [w, h] of [[1280, 720], [1024, 640]]) {
   test(`Tür-Station passt auf ${w}×${h}`, async () => {
     await withPage({ width: w, height: h }, async ({ page }) => {
-      await page.waitForTimeout(600);
-      const y = await oben(page, '#tuer');
-      await scrollZu(page, y);
-      await page.waitForTimeout(600);
+      await bereit(page);
+      await scrollZu(page, await oben(page, '#tuer'));
+      await bis(page, () => Math.abs(document.getElementById('tuer').getBoundingClientRect().top) < 2, null, 'Station nicht oben');
       const unten = await page.evaluate(() => ['.tuer', '.szene footer'].map((s) => document.querySelector(s).getBoundingClientRect().bottom));
       for (const b of unten) assert.ok(b <= h, `unten ${b} > ${h}`);
     });
   });
 }
+
+test('alle internen Links erreichbar', async () => {
+  await withPage({}, async ({ page }) => {
+    const ziele = await page.$$eval('a[href^="/"]', (as) => [...new Set(as.map((a) => a.getAttribute('href').split('#')[0]))]);
+    assert.ok(ziele.length >= 3);
+    for (const z of ziele) {
+      const r = await fetch(srv.url + z);
+      assert.equal(r.status, 200, `${z} → ${r.status}`);
+    }
+  });
+});
