@@ -298,3 +298,60 @@ test('alle internen Links erreichbar', async () => {
     }
   });
 });
+
+// Tiefe im Hintergrund: Filmkorn und Licht je Station, zum Vergleich ein- und ausblendbar
+const korn = (page) => page.evaluate(() => { const s = getComputedStyle(document.body, '::after'); return { bild: s.backgroundImage, an: s.display !== 'none' && s.opacity !== '0', anim: s.animationName }; });
+const licht = (page, id) => page.evaluate((id) => { const s = getComputedStyle(document.getElementById(id), '::before'); return s.display !== 'none' && s.backgroundImage.includes('radial-gradient'); }, id);
+
+test('Filmkorn und Licht sind da, auch ohne JS', async () => {
+  for (const js of [true, false]) {
+    await withPage({ js }, async ({ page }) => {
+      const k = await korn(page);
+      assert.ok(k.an && k.bild.includes('svg'), `Korn (js=${js}): ${k.bild.slice(0, 40)}`);
+      for (const id of IDS) assert.ok(await licht(page, id), `Licht in ${id} (js=${js})`);
+      // Licht liegt hinter dem Inhalt, Text bleibt klickbar
+      const oben = await page.evaluate(() => { const h = document.getElementById('h-tuer').getBoundingClientRect(); return document.elementFromPoint(h.left + 5, h.top + h.height / 2)?.closest('#h-tuer') !== null; });
+      if (js) assert.ok(oben);
+      assert.equal(await page.$eval('.tiefe-schalter', (e) => getComputedStyle(e).display === 'none'), !js, 'Schalter nur mit JS');
+    });
+  }
+});
+
+test('Umschalter für Filmkorn und Licht', async () => {
+  await withPage({}, async ({ page }) => {
+    const knopf = (n) => `.tiefe-schalter button[data-tiefe="${n}"]`;
+    for (const n of ['korn', 'licht']) assert.equal(await page.$eval(knopf(n), (b) => b.getAttribute('aria-pressed')), 'true');
+    await page.click(knopf('korn'));
+    assert.equal(await page.$eval(knopf('korn'), (b) => b.getAttribute('aria-pressed')), 'false');
+    assert.equal((await korn(page)).an, false, 'Korn aus');
+    assert.ok(await licht(page, 'fassade'), 'Licht bleibt an');
+    await page.click(knopf('licht'));
+    assert.equal(await licht(page, 'fassade'), false, 'Licht aus');
+    await page.focus(knopf('korn'));
+    await page.keyboard.press('Enter');
+    assert.equal((await korn(page)).an, true, 'Korn wieder an per Tastatur');
+  });
+});
+
+test('Filmkorn steht still bei reduzierter Bewegung', async () => {
+  await withPage({ reducedMotion: true }, async ({ page }) => {
+    assert.equal((await korn(page)).anim, 'none');
+  });
+  await withPage({}, async ({ page }) => {
+    assert.notEqual((await korn(page)).anim, 'none');
+  });
+});
+
+test('Vergleichsschalter verdeckt die Fußzeile nicht', async () => {
+  for (const width of [1440, 390]) {
+    await withPage({ width, height: 800 }, async ({ page }) => {
+      await page.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+      await bis(page, () => innerHeight + scrollY >= document.documentElement.scrollHeight - 2, null, 'nicht unten');
+      const frei = await page.$$eval('footer a', (as) => as.every((a) => {
+        const r = a.getBoundingClientRect();
+        return document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2) === a;
+      }));
+      assert.ok(frei, `Fußzeilen-Links verdeckt bei ${width} px`);
+    });
+  }
+});

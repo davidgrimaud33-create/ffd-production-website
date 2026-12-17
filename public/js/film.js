@@ -85,7 +85,20 @@
     window.addEventListener('load', function () { ST.refresh(); });
   }
 
+  /* Vergleich (nur Vorschau): Filmkorn und Licht ein- und ausblenden.
+     Aus = Klasse ohne-korn / ohne-licht am <html>; ohne JS bleibt beides an. */
+  function initTiefe() {
+    document.querySelectorAll('.tiefe-schalter button[data-tiefe]').forEach(function (btn) {
+      btn.addEventListener('click', function () {
+        var an = btn.getAttribute('aria-pressed') !== 'true';
+        btn.setAttribute('aria-pressed', String(an));
+        document.documentElement.classList.toggle('ohne-' + btn.dataset.tiefe, !an);
+      });
+    });
+  }
+
   function start() {
+    initTiefe();
     initFiguren(document);
     initBewegung();
   }

@@ -215,3 +215,52 @@ html.bewegt .station { background: transparent; }
   #tuer .station__innen { width: 100%; }
   .tuer { width: min(100%, 460px, calc((100vh - 96px) * 3 / 4)); }
 }
+
+/* Tiefe 1: Filmkorn. Feines Rauschen über der ganzen Seite, wie analoger Film.
+   Das Muster ist ein eingebettetes SVG (keine externe Datei). */
+body::after {
+  content: ''; position: fixed; inset: -50%; z-index: 50; pointer-events: none;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .6 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  opacity: .09;
+  animation: korn 1.2s steps(6) infinite;
+}
+@keyframes korn {
+  0% { transform: translate(0, 0); } 20% { transform: translate(-3%, 2%); } 40% { transform: translate(2%, -3%); }
+  60% { transform: translate(-2%, -1%); } 80% { transform: translate(3%, 3%); } 100% { transform: translate(0, 0); }
+}
+@media (prefers-reduced-motion: reduce) { body::after { animation: none; } }
+
+/* Tiefe 2: Licht. Jede Station hat eine eigene Lichtquelle, die Ränder fallen ins Dunkel ab.
+   Liegt hinter dem Inhalt (isolation + z-index -1), über der Grundfarbe. */
+.station { position: relative; isolation: isolate; }
+.station::before {
+  content: ''; position: absolute; inset: 0; z-index: -1; pointer-events: none;
+  background:
+    radial-gradient(ellipse 120% 90% at 50% 50%, transparent 55%, rgba(0, 0, 0, .38) 100%),
+    var(--licht, none);
+}
+#fassade      { --licht: radial-gradient(ellipse 60% 60% at 40% 30%, rgba(235, 160, 80, .14), transparent 70%); }    /* Kerzenschein hinter dem Titel */
+#maenner      { --licht: radial-gradient(ellipse 55% 45% at 12% 18%, rgba(225, 150, 90, .11), transparent 70%); }    /* Lampe in der Ecke */
+#tuer         { --licht: radial-gradient(ellipse 45% 70% at 88% 50%, rgba(215, 232, 245, .10), transparent 70%); }   /* kalter Schein aus dem Türspalt */
+#dahinter     { --licht: radial-gradient(ellipse 80% 50% at 50% 0%, rgba(150, 185, 210, .14), transparent 70%); }    /* fahles Fensterlicht von oben */
+#zeile        { --licht: radial-gradient(ellipse 60% 50% at 18% 28%, rgba(150, 185, 210, .08), transparent 70%); }
+#mitschreiben { --licht: radial-gradient(ellipse 70% 55% at 50% 100%, rgba(201, 138, 75, .12), transparent 70%); }    /* warmes Gold zum Schluss */
+
+html.ohne-korn body::after { display: none; }
+html.ohne-licht .station::before { display: none; }
+
+/* Vergleichsschalter (nur Vorschau) */
+.tiefe-schalter {
+  position: fixed; left: 16px; bottom: 16px; z-index: 60;
+  display: flex; align-items: center; gap: 8px; padding: 8px 10px;
+  background: rgba(18, 18, 18, .9); border: 1px solid var(--linie); border-radius: 999px;
+  font-size: 14px; line-height: 20px; color: var(--leise);
+}
+.tiefe-schalter span { padding: 0 4px; }
+.tiefe-schalter button {
+  font: inherit; color: var(--leise); background: transparent; cursor: pointer;
+  border: 1px solid var(--linie); border-radius: 999px; padding: 4px 12px;
+}
+.tiefe-schalter button[aria-pressed="true"] { color: var(--grund); background: var(--text); border-color: var(--text); }
+html:not(.js) .tiefe-schalter { display: none; }
+html.js body { padding-bottom: 80px; } /* Platz, damit der Schalter die Fußzeile nicht verdeckt */
