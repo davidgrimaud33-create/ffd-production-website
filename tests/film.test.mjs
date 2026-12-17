@@ -355,3 +355,15 @@ test('Vergleichsschalter verdeckt die Fußzeile nicht', async () => {
     });
   }
 });
+
+test('Logline: Lage und Frage typografisch getrennt, Wortlaut unverändert', async () => {
+  await withPage({}, async ({ page }) => {
+    const t = await text(page, '.logline');
+    assert.ok(t.includes('Als eine Polizistin ins Haus eines langjährigen Familienfreundes gerufen wird, glaubt sie an dessen Ehefrau Spuren von Misshandlung zu sehen. Kann sie ihrem Instinkt trauen oder steigert sie sich hinein, weil sie an das familiäre Trauma erinnert wird, dem sie selbst einmal entkommen musste?'), t);
+    const stil = (s) => page.$eval(s, (e) => { const c = getComputedStyle(e); return { f: c.fontFamily, i: c.fontStyle, gr: parseFloat(c.fontSize) }; });
+    const lage = await stil('.logline__lage'), frage = await stil('.logline__frage');
+    assert.notEqual(lage.f, frage.f, 'zwei Schriften');
+    assert.equal(frage.i, 'italic');
+    assert.ok(lage.gr >= 26 && frage.gr >= 24, `groß genug: ${lage.gr}/${frage.gr}`);
+  });
+});
